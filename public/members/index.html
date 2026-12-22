@@ -13,33 +13,113 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500&family=Pirata+One&display=swap">
+<link rel="stylesheet" href="/members/members.css">
 <style>
-  /* Placeholder members area: the exclusive features and drops get built here next. */
-  :root {
-    --ink: #050404; --red: #c3161f; --coral: #f2554d; --brown: #8a5a3e; --white: #f4efe7; --bone: #d9d1c4;
-    --u: clamp(10px, 1.6vh, 18px);
-    color-scheme: dark;
-  }
-  html, body { height: 100%; }
-  body { margin: 0; background: var(--ink); color: var(--bone); font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-size: 15px; -webkit-font-smoothing: antialiased; }
-  .page { min-height: 100dvh; box-sizing: border-box; display: grid; place-items: center; text-align: center; padding: calc(var(--u) * 3) max(20px, env(safe-area-inset-right, 0px)) calc(var(--u) * 3) max(20px, env(safe-area-inset-left, 0px)); }
-  main { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 2); }
-  img { width: min(220px, 50vw); height: auto; }
-  h1 { margin: 0; font-family: "Pirata One", "Old English Text MT", Georgia, serif; font-weight: 400; color: var(--coral); font-size: clamp(2rem, 7vw, 3rem); }
-  p { margin: 0; font-family: "Bebas Neue", Impact, sans-serif; letter-spacing: .3em; padding-left: .3em; color: var(--white); font-size: .9rem; }
-  a { color: var(--brown); text-decoration: none; font-size: .75rem; letter-spacing: .2em; text-transform: uppercase; border-bottom: 1px solid transparent; }
-  a:hover { border-bottom-color: currentColor; }
-  a:focus-visible { outline: 1px solid var(--white); outline-offset: 3px; }
+  .hero { display: grid; grid-template-columns: 1fr auto; gap: calc(var(--u) * 3); align-items: end; }
+  /* Member card: looks like a pass you would flash at the door */
+  .card { width: min(100%, 21rem); aspect-ratio: 1.6; border-radius: 10px; padding: 1.1rem 1.2rem; position: relative; overflow: hidden;
+    background: radial-gradient(120% 90% at 85% 0%, #3a0c0e 0%, transparent 55%), linear-gradient(160deg, #1a1210, #0b0807);
+    box-shadow: inset 0 0 0 1px #3a2620, 0 20px 50px -20px rgba(195, 22, 31, .45);
+    display: grid; grid-template-rows: auto 1fr auto; }
+  .card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, rgba(244, 239, 231, .08) 50%, transparent 60%); transform: translateX(-100%); animation: glint 5s 1.2s infinite; }
+  @keyframes glint { 0%, 70% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+  .card .top { display: flex; justify-content: space-between; align-items: start; }
+  .card .club { font-family: var(--pirate); color: var(--coral); font-size: 1.35rem; line-height: 1; }
+  .card .top img { width: 46px; opacity: .9; }
+  .card dl { margin: 0; display: flex; gap: 1.6rem; align-self: end; }
+  .card dt { font-family: var(--bebas); letter-spacing: .25em; font-size: .7rem; color: var(--dim); }
+  .card dd { margin: 0; font-size: .95rem; color: var(--white); letter-spacing: .08em; }
+  .card .motto { font-family: var(--bebas); letter-spacing: .3em; font-size: .68rem; color: var(--brown); margin-top: .5rem; }
+
+  .tiles { margin-top: calc(var(--u) * 4); display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 14px; }
+  .tile { position: relative; display: flex; flex-direction: column; gap: .5rem; min-height: 15rem; padding: 1.3rem; text-decoration: none; border-radius: 6px;
+    background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow .25s, transform .25s, background .25s; overflow: hidden; }
+  .tile:hover { background: var(--panel-hi); box-shadow: inset 0 0 0 1px var(--red); transform: translateY(-2px); }
+  .tile .num { font-family: var(--bebas); color: var(--red); letter-spacing: .2em; font-size: .85rem; }
+  .tile h2 { font-size: 2rem; }
+  .tile p { margin: 0; color: var(--bone); font-size: .88rem; }
+  .tile .go { margin-top: auto; font-family: var(--bebas); letter-spacing: .2em; color: var(--coral); }
+  .tile .tag { position: absolute; top: 1.3rem; right: 1.3rem; }
+  .tile .glyph { position: absolute; right: -10px; bottom: -18px; font-family: var(--pirate); font-size: 8rem; line-height: 1; color: rgba(195, 22, 31, .08); pointer-events: none; }
+
+  .ticker { margin-top: calc(var(--u) * 4); border-block: 1px solid var(--line); overflow: hidden; white-space: nowrap; font-family: var(--bebas); letter-spacing: .3em; color: var(--dim); padding: .7rem 0; }
+  .ticker span { display: inline-block; padding-left: 100%; animation: tick 28s linear infinite; }
+  .ticker b { color: var(--coral); font-weight: 400; }
+  @keyframes tick { to { transform: translateX(-100%); } }
+  @media (prefers-reduced-motion: reduce) { .ticker span { animation: none; padding-left: 0; } .card::after { display: none; } }
+  @media (max-width: 720px) { .hero { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
-<div class="page">
-  <main>
-    <img src="/assets/logo-skull.webp" width="900" height="700" alt="Smugglers Paradise skull emblem">
-    <h1>Welcome to Paradise</h1>
-    <p>Drops land here soon</p>
-    <a href="/api/leave">Sign out</a>
-  </main>
-</div>
+<header class="bar">
+  <a class="home" href="/members/" aria-label="Members hub"><img src="/assets/logo-skull.webp" width="900" height="700" alt=""></a>
+  <nav aria-label="Members area"><a href="/members/" aria-current="page">Hub</a><a href="/members/run/">Paradise Run</a><a href="/members/arcade/">Arcade</a><a href="/members/vault/">The Vault</a></nav>
+  <a class="out" href="/api/leave">Sign out</a>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <p class="kicker rise" style="--i:0">Members only · Est. Trinidad &amp; Tobago</p>
+      <h1 class="rise" style="--i:1">Welcome to Paradise</h1>
+      <p class="lede rise" style="--i:2">You paid the price. Now play. Early drops, games and the Paradise Run all live in here, a layer above the public site.</p>
+    </div>
+    <div class="card rise" style="--i:3" aria-label="Your member card">
+      <div class="top">
+        <div class="club">Smuggler's<br>Paradise</div>
+        <img src="/assets/logo-skull.webp" width="900" height="700" alt="">
+      </div>
+      <div></div>
+      <div>
+        <dl>
+          <div><dt>Member no.</dt><dd id="memberNo">····</dd></div>
+          <div><dt>Valid until</dt><dd id="until">····</dd></div>
+        </dl>
+        <div class="motto">Faith rewards the brave</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tiles" aria-label="Sections">
+    <a class="tile rise" style="--i:4" href="/members/run/">
+      <span class="num">01</span><span class="tag soon">Coming soon</span>
+      <h2>Paradise Run</h2>
+      <p>The members' run. Details drop here first.</p>
+      <span class="go">Enter →</span><span class="glyph" aria-hidden="true">R</span>
+    </a>
+    <a class="tile rise" style="--i:5" href="/members/arcade/">
+      <span class="num">02</span><span class="tag live">Open</span>
+      <h2>The Arcade</h2>
+      <p>Games for members. Crack the Safe is open now. Fewer tries, better score.</p>
+      <span class="go">Play →</span><span class="glyph" aria-hidden="true">A</span>
+    </a>
+    <a class="tile rise" style="--i:6" href="/members/vault/">
+      <span class="num">03</span><span class="tag live">Open</span>
+      <h2>The Vault</h2>
+      <p>Members-only pieces that never hit the public store, plus early access to every drop.</p>
+      <span class="go">Open →</span><span class="glyph" aria-hidden="true">V</span>
+    </a>
+  </section>
+
+  <div class="ticker" aria-hidden="true"><span>Pay the price to play in paradise <b>✦</b> Faith rewards the brave <b>✦</b> Members see it first <b>✦</b> Smuggler World <b>✦</b> Pay the price to play in paradise <b>✦</b></span></div>
+</main>
+<footer class="foot">
+  <a href="https://www.smugpara.com" rel="noopener">Smugpara.com</a>
+  <a href="/terms.html">Terms</a>
+  <a href="https://www.instagram.com/smugglerparadise" rel="noopener">Instagram</a>
+  <a href="https://www.tiktok.com/@smugglerparadise" rel="noopener">TikTok</a>
+  <a href="https://www.facebook.com/share/1KfffKuDbd/" rel="noopener">Facebook</a>
+</footer>
+
+<script>
+  // Fill the member card from the sign-in cookie (the Worker reads it; the page never sees the cookie).
+  fetch('/api/me', { credentials: 'same-origin' }).then(r => r.ok ? r.json() : null).then(d => {
+    if (!d || !d.ok) return;
+    document.getElementById('memberNo').textContent = 'SP-' + String(d.member).replace(/-/g, '').slice(0, 6).toUpperCase();
+    document.getElementById('until').textContent = d.until
+      ? new Date(d.until * 1000).toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' })
+      : '—';
+  }).catch(() => {});
+</script>
 </body>
 </html>
