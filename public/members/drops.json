@@ -56,22 +56,22 @@
       "sample": true
     },
     {
-      "id": "drop-002",
-      "name": "Drop 002 early access",
+      "id": "hellfire-halo",
+      "name": "Hellfire Halo early access",
       "exclusive": false,
       "status": "soon",
       "date": "2027-01-15T19:00:00-04:00",
       "public_date": "2027-01-17T19:00:00-04:00",
       "price": "From TT$ 200",
       "sizes": [],
-      "blurb": "The full colour run. Members get in 48 hours before the public.",
-      "image": "https://images.unsplash.com/photo-1562157873-818bc0726f68?w=1200&q=70&auto=format",
-      "link": "https://www.smugpara.com",
+      "blurb": "From the shop. Members get in 48 hours before the public.",
+      "image": "https://smugpara.com/products/hellfire-halo-red-front.jpg",
+      "link": "https://smugpara.com",
       "sample": true
     },
     {
-      "id": "harbour-hoodie",
-      "name": "Harbour Hoodie",
+      "id": "smugglers-crewneck",
+      "name": "Smugglers Crewneck",
       "exclusive": false,
       "status": "live",
       "date": "2026-12-15T12:00:00-04:00",
@@ -83,21 +83,21 @@
         "L",
         "XL"
       ],
-      "blurb": "Early access for members before it hits smugpara.com.",
-      "image": "https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=1200&q=70&auto=format",
-      "link": "https://www.smugpara.com",
+      "blurb": "From the shop. Members get it early, before smugpara.com.",
+      "image": "https://smugpara.com/products/smugglers-crewneck-front.jpg",
+      "link": "https://smugpara.com",
       "sample": true
     },
     {
-      "id": "drop-001",
-      "name": "Drop 001",
+      "id": "rough-seas",
+      "name": "Rough Seas",
       "exclusive": false,
       "status": "gone",
       "date": "2026-11-07T12:00:00-04:00",
       "price": "",
       "sizes": [],
-      "blurb": "The first drop. Sold out.",
-      "image": "https://images.unsplash.com/photo-1551232864-3f0890e580d9?w=1200&q=70&auto=format",
+      "blurb": "From the shop archive. Sold out.",
+      "image": "https://smugpara.com/products/rough-seas-front.jpg",
       "link": "",
       "sample": true
     }
