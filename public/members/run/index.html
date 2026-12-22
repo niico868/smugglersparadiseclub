@@ -88,6 +88,7 @@
           <dt>Up / W</dt><dd>Lane up</dd>
           <dt>Down / S</dt><dd>Lane down</dd>
           <dt>Tap</dt><dd>Top or bottom half of the screen</dd>
+          <dt>Swipe</dt><dd>Up or down on a phone</dd>
           <dt>P</dt><dd>Pause</dd>
         </dl>
       </div>
@@ -314,6 +315,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const r = screen.getBoundingClientRect();
     move(e.clientY - r.top < r.height / 2 ? -1 : 1);
   });
+  // Swipe up or down on a phone also switches lanes.
+  let sy = null;
+  screen.addEventListener('touchstart', e => { sy = e.touches[0].clientY; }, { passive: true });
+  screen.addEventListener('touchend', e => { if (sy === null) return; const dy = e.changedTouches[0].clientY - sy; sy = null; if (Math.abs(dy) > 30) move(dy < 0 ? -1 : 1); }, { passive: true });
   document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') paused = true; });
   $('go').addEventListener('click', start);
 
