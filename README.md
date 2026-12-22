@@ -51,12 +51,15 @@ Everything under `public/members/` is only served to signed-in members (the Work
 
 | Page | Path | What's there |
 | --- | --- | --- |
-| Hub | `/members/` | Member card (number + valid until), links to each section |
-| Paradise Run | `/members/run/` | Coming-soon teaser |
-| The Arcade | `/members/arcade/` | Crack the Safe, a code-breaking game; best score saved in the browser |
-| The Vault | `/members/vault/` | Members-only pieces first, then early-access drops with countdowns |
+| Hub | `/members/` | Full-screen welcome, member pass, links to each room, live board (next Vault unlock, your best run, safes cracked) |
+| Paradise Run | `/members/run/` | Endless runner: steer the boat between 3 lanes, dodge rocks and patrol lights, collect crates. Top 5 runs saved in the browser |
+| The Arcade | `/members/arcade/` | Crack the Safe (code breaker) and Tide Match (memory game with the house logos). Scores saved in the browser |
+| The Vault | `/members/vault/` | Members-only pieces first, then early-access drops. Detail panel with sizes, save for later, calendar reminder (.ics), copy link |
 
-Shared styles live in `public/members/members.css`.
+Shared files: `members.css` (look and motion), `members.js` (storage, reveals, parallax), `fonts/smuggler-serif.woff2`.
+
+### Display font
+The display face is **Smuggler Serif**, a modified Jack Pirate by Mans Greback. Its own font info says a valid Jack Pirate licence from mansgreback.com is required for use. To swap fonts, change `--display` at the top of `members.css`; Pirata One is already the fallback.
 
 ### Adding a piece to The Vault
-Edit `public/members/drops.json` and push. Each entry: `name`, `exclusive` (true = members only, shown first), `status` (`soon`, `live`, `gone`), `date` (when members get it), optional `public_date`, `blurb`, `image`, `link`. A `soon` piece flips to live by itself when its date passes. Delete the `SAMPLE` entries before launch.
+Edit `public/members/drops.json` and push. Each entry: `id`, `name`, `exclusive` (true = members only, shown first), `status` (`soon`, `live`, `gone`), `date` (when members get it), optional `public_date`, `price`, `sizes`, `blurb`, `image`, `link`, and `sample: true` for placeholders. A `soon` piece goes on sale by itself when its date passes. The current entries are placeholders with free Unsplash photos.

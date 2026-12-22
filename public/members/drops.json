@@ -1,42 +1,105 @@
 {
-  "_how_to_edit": "One entry per piece. exclusive: true = members-only, never sold on smugpara.com (shown first). status: soon | live | gone. date: when members get access (ISO time, Trinidad is -04:00). public_date (optional, early drops only): when the public store gets it. link: the members-only buy link. image: a path in /public or a full https link. Delete the SAMPLE entries before launch.",
+  "_how_to_edit": "One entry per piece. id: short unique name. exclusive: true = members-only, never sold on smugpara.com (shown first). status: soon | live | gone. date: when members get access (ISO time, Trinidad is -04:00). public_date (optional, early drops only): when the public store gets it. price: shown as written. sizes: list, or [] for one size. link: the members-only buy link. image: a path in /public or a full https link. Entries with \"sample\": true are placeholders using free Unsplash photos as placeholders: replace them with your own shots before launch.",
   "drops": [
     {
-      "name": "SAMPLE · Vault tee 001",
+      "id": "vault-tee-001",
+      "name": "Vault Tee 001",
       "exclusive": true,
       "status": "live",
       "date": "2026-12-20T12:00:00-04:00",
-      "blurb": "Placeholder. Members only, never on the public store.",
-      "image": "/assets/logo-skull.webp",
-      "link": "https://www.smugpara.com"
+      "price": "TT$ 250",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL"
+      ],
+      "blurb": "Heavyweight black tee, skull and rifles on the back. Members only, never on the public store.",
+      "image": "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=1200&q=70&auto=format",
+      "link": "https://www.smugpara.com",
+      "sample": true
     },
     {
-      "name": "SAMPLE · Vault piece 002",
+      "id": "night-shift-jacket",
+      "name": "Night Shift Jacket",
       "exclusive": true,
       "status": "soon",
       "date": "2027-01-10T19:00:00-04:00",
-      "blurb": "Placeholder. Members-only, numbered run.",
-      "image": "/assets/logo-world.webp",
-      "link": "https://www.smugpara.com"
+      "price": "TT$ 900",
+      "sizes": [
+        "M",
+        "L",
+        "XL"
+      ],
+      "blurb": "Numbered run of 50. Members unlock it first, then it's gone.",
+      "image": "https://images.unsplash.com/photo-1520975916090-3105956dac38?w=1200&q=70&auto=format",
+      "link": "https://www.smugpara.com",
+      "sample": true
     },
     {
-      "name": "SAMPLE · Drop 002 early access",
+      "id": "crew-tee",
+      "name": "Crew Tee",
+      "exclusive": true,
+      "status": "live",
+      "date": "2026-12-18T12:00:00-04:00",
+      "price": "TT$ 220",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "blurb": "Peace sign skull print. Members only.",
+      "image": "https://images.unsplash.com/photo-1503341504253-dff4815485f1?w=1200&q=70&auto=format",
+      "link": "https://www.smugpara.com",
+      "sample": true
+    },
+    {
+      "id": "hellfire-halo",
+      "name": "Hellfire Halo early access",
       "exclusive": false,
       "status": "soon",
       "date": "2027-01-15T19:00:00-04:00",
       "public_date": "2027-01-17T19:00:00-04:00",
-      "blurb": "Placeholder. Members get in 48 hours before the public.",
-      "image": "/assets/logo-eagle.webp",
-      "link": "https://www.smugpara.com"
+      "price": "From TT$ 200",
+      "sizes": [],
+      "blurb": "From the shop. Members get in 48 hours before the public.",
+      "image": "https://smugpara.com/products/hellfire-halo-red-front.jpg",
+      "link": "https://smugpara.com",
+      "sample": true
     },
     {
-      "name": "SAMPLE · Drop 001",
+      "id": "smugglers-crewneck",
+      "name": "Smugglers Crewneck",
+      "exclusive": false,
+      "status": "live",
+      "date": "2026-12-15T12:00:00-04:00",
+      "public_date": "2027-01-05T12:00:00-04:00",
+      "price": "TT$ 480",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "blurb": "From the shop. Members get it early, before smugpara.com.",
+      "image": "https://smugpara.com/products/smugglers-crewneck-front.jpg",
+      "link": "https://smugpara.com",
+      "sample": true
+    },
+    {
+      "id": "rough-seas",
+      "name": "Rough Seas",
       "exclusive": false,
       "status": "gone",
       "date": "2026-11-07T12:00:00-04:00",
-      "blurb": "Placeholder. Sold out.",
-      "image": "/assets/logo-sp.webp",
-      "link": ""
+      "price": "",
+      "sizes": [],
+      "blurb": "From the shop archive. Sold out.",
+      "image": "https://smugpara.com/products/rough-seas-front.jpg",
+      "link": "",
+      "sample": true
     }
   ]
 }

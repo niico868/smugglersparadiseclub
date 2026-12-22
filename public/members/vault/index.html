@@ -10,29 +10,71 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#050404">
+<link rel="preload" href="/members/fonts/smuggler-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://images.unsplash.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500&family=Pirata+One&display=swap">
 <link rel="stylesheet" href="/members/members.css">
+<script src="/members/members.js" defer></script>
 <style>
-  .grid { margin-top: calc(var(--u) * 3); display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 14px; }
-  .drop { background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; }
-  .drop .pic { aspect-ratio: 1; display: grid; place-items: center; background: radial-gradient(70% 70% at 50% 40%, #1c1311, #070505); position: relative; }
-  .drop .pic img { width: 62%; object-fit: contain; }
-  .drop.gone .pic img { filter: grayscale(1) brightness(.5); }
-  .drop .pic .tag { position: absolute; top: .9rem; left: .9rem; background: rgba(5,4,4,.7); }
-  .drop .body { padding: 1rem 1.1rem 1.2rem; display: flex; flex-direction: column; gap: .45rem; flex: 1; }
-  .drop h2 { font-size: 1.45rem; }
-  .drop p { margin: 0; font-size: .85rem; }
-  .drop .clock { font-family: var(--bebas); letter-spacing: .18em; color: var(--coral); font-size: 1.25rem; }
-  .drop .clock small { color: var(--dim); font-size: .7rem; letter-spacing: .25em; display: block; }
-  .drop .btn { margin-top: auto; align-self: start; }
-  .drop .seal { position: absolute; bottom: .9rem; right: .9rem; font-family: var(--pirate); color: var(--coral); font-size: 1.05rem; transform: rotate(-6deg); padding: .1em .5em; border: 1px solid var(--coral); border-radius: 3px; background: rgba(5,4,4,.7); }
-  .drop.excl { box-shadow: inset 0 0 0 1px #4a1c18; }
-  .empty { margin-top: calc(var(--u) * 3); color: var(--dim); }
-  .filters { margin-top: calc(var(--u) * 2.5); display: flex; gap: 8px; flex-wrap: wrap; }
-  .filters button { font: inherit; font-family: var(--bebas); letter-spacing: .2em; background: none; color: var(--dim); border: 1px solid var(--line); border-radius: 2px; padding: .3em 1em .2em; cursor: pointer; }
-  .filters button[aria-pressed="true"] { color: var(--white); border-color: var(--red); }
+  .tools { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin: clamp(20px, 3vh, 32px) 0; }
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+  .filters button { font-family: var(--bebas); letter-spacing: .12em; font-size: 1rem; background: none; color: var(--ash); border: 0; box-shadow: inset 0 0 0 1px var(--seam); padding: .55em 1.1em .45em; cursor: pointer; transition: .3s; }
+  .filters button:hover { color: var(--bone); }
+  .filters button[aria-pressed="true"] { color: var(--bone); box-shadow: inset 0 0 0 1px var(--red); background: rgba(195, 22, 31, .12); }
+  .count { font-family: var(--bebas); letter-spacing: .12em; color: var(--ash); }
+
+  /* Grid: the first piece is the feature, two columns wide and two rows tall */
+  .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.4vw, 20px); grid-auto-flow: dense; }
+  .piece { position: relative; display: grid; grid-template-rows: auto 1fr; background: var(--hull); box-shadow: inset 0 0 0 1px var(--seam); cursor: pointer; text-align: left; border: 0; padding: 0; transition: box-shadow .4s; }
+  .piece:hover { box-shadow: inset 0 0 0 1px var(--red); }
+  .piece.feature { grid-column: span 2; grid-row: span 2; }
+  .piece .duo { aspect-ratio: 4 / 5; }
+  .piece.feature .duo { aspect-ratio: auto; height: 100%; min-height: 28rem; }
+  .piece:hover .duo img { transform: scale(1.05); filter: url(#tritone) contrast(1.2) brightness(1.15); }
+  .piece.gone .duo img { filter: grayscale(1) brightness(.4); }
+  .piece .meta { display: grid; gap: 6px; padding: 16px 18px 20px; align-content: start; }
+  .piece.feature { grid-template-rows: 1fr auto; }
+  .piece h2 { font-family: var(--display); color: var(--bone); font-size: 1.6rem; line-height: 1; }
+  .piece.feature h2 { font-size: clamp(2.2rem, 4vw, 3.6rem); }
+  .piece .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .piece .price { color: var(--sand); font-size: .9rem; }
+  .piece .clock { font-family: var(--bebas); letter-spacing: .1em; color: var(--coral); font-size: 1.15rem; }
+  .piece .flags { position: absolute; top: 14px; left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: start; z-index: 2; pointer-events: none; }
+  .piece .flags .tag { background: rgba(5, 4, 4, .7); }
+  .seal { font-family: var(--display); color: var(--coral); font-size: 1.1rem; line-height: 1; padding: .3em .6em .2em; border: 1px solid var(--coral); background: rgba(5, 4, 4, .7); transform: rotate(-5deg); }
+  .save { position: absolute; bottom: 14px; right: 14px; z-index: 3; padding: .5em .9em .4em; border: 0; background: rgba(5, 4, 4, .7); color: var(--sand); cursor: pointer; font-family: var(--bebas); letter-spacing: .14em; font-size: .9rem; box-shadow: inset 0 0 0 1px var(--seam); }
+  .save[aria-pressed="true"] { color: var(--coral); box-shadow: inset 0 0 0 1px var(--coral); }
+  .archive { margin-top: clamp(48px, 8vh, 96px); padding-top: 24px; border-top: 1px solid var(--seam); display: grid; gap: 18px; }
+  .archive-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 12px; }
+  .old { display: grid; grid-template-columns: 5rem 1fr; gap: 16px; align-items: center; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; }
+  .old .duo { aspect-ratio: 1; }
+  .old .duo img { filter: grayscale(1) brightness(.4); }
+  .old:hover .h-bebas { color: var(--coral); }
+  .sample { font-family: var(--bebas); letter-spacing: .16em; font-size: .78rem; color: var(--rust); }
+  .empty { padding: 60px 0; color: var(--ash); text-align: center; }
+
+  /* Detail panel */
+  dialog { width: min(1100px, 94vw); max-height: 92vh; padding: 0; border: 0; background: var(--ink); color: var(--sand); box-shadow: 0 0 0 1px var(--seam), 0 40px 120px rgba(0,0,0,.8); }
+  dialog::backdrop { background: rgba(5, 4, 4, .8); backdrop-filter: blur(4px); }
+  dialog[open] { animation: enter .5s var(--ease); }
+  .detail { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .detail .duo { min-height: 60vh; }
+  .detail .info { padding: clamp(22px, 3vw, 44px); display: grid; gap: 18px; align-content: start; position: relative; }
+  .detail h2 { font-family: var(--display); color: var(--red); font-size: clamp(2.2rem, 4vw, 3.8rem); line-height: .95; }
+  .detail .close { position: absolute; top: 14px; right: 14px; background: none; border: 0; color: var(--ash); font-family: var(--bebas); letter-spacing: .12em; font-size: 1rem; cursor: pointer; }
+  .detail .close:hover { color: var(--bone); }
+  .sizes { display: flex; gap: 6px; flex-wrap: wrap; }
+  .sizes button { min-width: 3rem; font-family: var(--bebas); letter-spacing: .08em; font-size: 1.05rem; padding: .55em .8em .45em; background: none; border: 0; box-shadow: inset 0 0 0 1px var(--seam); cursor: pointer; }
+  .sizes button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--coral); color: var(--bone); }
+  .detail .ctas { display: flex; gap: 10px; flex-wrap: wrap; }
+  .detail .clock { font-family: var(--display); color: var(--coral); font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 1; }
+
+  @media (max-width: 1100px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 800px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .piece.feature .duo { min-height: 20rem; } .detail { grid-template-columns: 1fr; } .detail .duo { min-height: 40vh; } }
+  @media (max-width: 620px) { .filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); width: calc(100% + var(--gutter) * 2); } .filters button { flex: none; } }
+  @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } .piece.feature { grid-column: auto; grid-row: auto; } }
 </style>
 </head>
 <body>
@@ -42,85 +84,196 @@
   <a class="out" href="/api/leave">Sign out</a>
 </header>
 
-<main class="wrap">
-  <p class="kicker rise" style="--i:0">03 · Exclusives</p>
-  <h1 class="rise" style="--i:1">The Vault</h1>
-  <p class="lede rise" style="--i:2">Pieces made only for members. They never show on the public store. Early access to the public drops sits below.</p>
-  <div class="filters rise" style="--i:3" role="group" aria-label="Show">
-    <button aria-pressed="true" data-f="all">All</button>
-    <button aria-pressed="false" data-f="excl">Members only</button>
-    <button aria-pressed="false" data-f="live">Live</button>
-    <button aria-pressed="false" data-f="soon">Coming</button>
-    <button aria-pressed="false" data-f="gone">Archive</button>
+<main class="frame">
+  <header class="head">
+    <h1 class="display page-title" data-split>The Vault</h1>
+    <div class="side" data-reveal="6">
+      <p class="lede">Pieces made only for members. They never show on the public store. Early access to the public drops sits alongside them.</p>
+    </div>
+  </header>
+
+  <div class="tools" data-reveal="8">
+    <div class="filters" role="group" aria-label="Show">
+      <button type="button" aria-pressed="true" data-f="all">Everything</button>
+      <button type="button" aria-pressed="false" data-f="excl">Members only</button>
+      <button type="button" aria-pressed="false" data-f="live">On sale</button>
+      <button type="button" aria-pressed="false" data-f="soon">Coming</button>
+      <button type="button" aria-pressed="false" data-f="saved">Saved</button>
+      <button type="button" aria-pressed="false" data-f="gone">Archive</button>
+    </div>
+    <span class="count" id="count"></span>
   </div>
+
   <div class="grid" id="grid"></div>
-  <p class="empty" id="empty" hidden>Nothing here yet. Check back soon.</p>
+  <section class="archive" id="archive" hidden data-reveal>
+    <h2 class="h-bebas" style="font-size:1.4rem">Archive</h2>
+    <div class="archive-list" id="archiveList"></div>
+  </section>
+  <p class="empty" id="empty" hidden>Nothing here yet. Save a piece and it shows up under Saved.</p>
 </main>
+
+<dialog id="dlg" aria-labelledby="dTitle">
+  <div class="detail">
+    <div class="duo"><img id="dImg" alt=""></div>
+    <div class="info">
+      <button class="close" type="button" id="dClose">Close</button>
+      <div id="dFlags" style="display:flex;gap:10px;flex-wrap:wrap"></div>
+      <h2 id="dTitle"></h2>
+      <p id="dBlurb" style="margin:0"></p>
+      <div id="dPrice" class="h-bebas" style="font-size:1.4rem"></div>
+      <div id="dClock"></div>
+      <div id="dSizesWrap"><div class="label" style="margin-bottom:8px">Size</div><div class="sizes" id="dSizes"></div></div>
+      <div class="ctas" id="dCtas"></div>
+    </div>
+  </div>
+</dialog>
+<div class="signature" aria-hidden="true"><span>Smuggler's Paradise</span></div>
 <footer class="foot">
-  <a href="https://www.smugpara.com" rel="noopener">Smugpara.com</a>
-  <a href="/terms.html">Terms</a>
-  <a href="https://www.instagram.com/smugglerparadise" rel="noopener">Instagram</a>
-  <a href="https://www.tiktok.com/@smugglerparadise" rel="noopener">TikTok</a>
-  <a href="https://www.facebook.com/share/1KfffKuDbd/" rel="noopener">Facebook</a>
+  <span>Smugglers Paradise LLC, Trinidad and Tobago</span>
+  <nav aria-label="Elsewhere">
+    <a href="https://www.smugpara.com" rel="noopener">Smugpara.com</a>
+    <a href="https://www.instagram.com/smugglerparadise" rel="noopener">Instagram</a>
+    <a href="https://www.tiktok.com/@smugglerparadise" rel="noopener">TikTok</a>
+    <a href="https://www.facebook.com/share/1KfffKuDbd/" rel="noopener">Facebook</a>
+    <a href="/terms.html">Terms</a>
+    <a href="/api/leave">Sign out</a>
+  </nav>
 </footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <!-- Brand tritone for every photo: shadows black, mids blood red, highlights bone -->
+  <filter id="tritone" color-interpolation-filters="sRGB">
+    <feColorMatrix type="matrix" values=".3 .59 .11 0 0  .3 .59 .11 0 0  .3 .59 .11 0 0  0 0 0 1 0"/>
+    <feComponentTransfer>
+      <feFuncR type="table" tableValues="0.02 0.15 0.52 0.95"/>
+      <feFuncG type="table" tableValues="0.016 0.03 0.09 0.93"/>
+      <feFuncB type="table" tableValues="0.016 0.035 0.11 0.88"/>
+    </feComponentTransfer>
+  </filter>
+</svg>
 
 <script>
-  const grid = document.getElementById('grid'), empty = document.getElementById('empty');
-  const label = { live: 'Live now', soon: 'Coming', gone: 'Sold out' };
-  const order = { live: 0, soon: 1, gone: 2 };
-  let drops = [], filter = 'all';
+document.addEventListener('DOMContentLoaded', () => {
+  const $ = id => document.getElementById(id), grid = $('grid');
+  const label = { live: 'On sale', soon: 'Coming', gone: 'Sold out' }, order = { live: 0, soon: 1, gone: 2 };
+  let drops = [], filter = 'all', active = null, size = null;
+  const saved = new Set(SP.get('vault_saved', []));
 
-  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const safeUrl = u => /^(https:\/\/|\/)/.test(u || '') ? u : '';
-  // A "soon" drop whose time has passed counts as live, so nobody has to edit the file at the exact minute.
+  // A "soon" piece whose time has passed counts as on sale, so nobody has to edit the file at the exact minute.
   const statusOf = d => d.status === 'soon' && Date.parse(d.date) <= Date.now() ? 'live' : d.status;
 
-  function left(ms) {
-    const s = Math.max(0, Math.floor(ms / 1000));
-    const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
-    return `${d}D ${String(h).padStart(2, '0')}H ${String(m).padStart(2, '0')}M ${String(x).padStart(2, '0')}S`;
+  function list() {
+    return drops.map(d => ({ ...d, st: statusOf(d) }))
+      .filter(d => filter === 'all' || (filter === 'excl' ? d.exclusive : filter === 'saved' ? saved.has(d.id) : d.st === filter))
+      .sort((a, b) => (b.exclusive ? 1 : 0) - (a.exclusive ? 1 : 0) || order[a.st] - order[b.st] || Date.parse(a.date) - Date.parse(b.date));
+  }
+
+  function clockFor(d) {
+    if (d.st === 'soon') return { t: Date.parse(d.date), text: 'Members unlock in' };
+    if (d.st === 'live' && d.public_date && Date.parse(d.public_date) > Date.now()) return { t: Date.parse(d.public_date), text: 'Public gets it in' };
+    return null;
   }
 
   function render() {
-    const list = drops.map(d => ({ ...d, st: statusOf(d) }))
-      .filter(d => filter === 'all' || (filter === 'excl' ? d.exclusive : d.st === filter))
-      // Members-only pieces first, then live before coming before sold out, then by date.
-      .sort((a, b) => (b.exclusive ? 1 : 0) - (a.exclusive ? 1 : 0) || order[a.st] - order[b.st] || Date.parse(a.date) - Date.parse(b.date));
-    empty.hidden = list.length > 0;
-    grid.innerHTML = list.map((d, i) => {
-      const img = safeUrl(d.image), link = safeUrl(d.link);
-      const when = new Date(d.date).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
-      let extra = '';
-      if (d.st === 'soon') extra = `<div class="clock" data-t="${Date.parse(d.date)}"><small>Members unlock in</small><span>${left(Date.parse(d.date) - Date.now())}</span></div>`;
-      if (d.st === 'live' && d.public_date && Date.parse(d.public_date) > Date.now()) extra = `<div class="clock"><small>Public gets it in</small><span data-t="${Date.parse(d.public_date)}">${left(Date.parse(d.public_date) - Date.now())}</span></div>`;
-      const cta = d.st === 'live' && link ? `<a class="btn" href="${esc(link)}" rel="noopener">${d.exclusive ? 'Claim yours' : 'Shop early'}</a>`
-        : d.st === 'soon' ? `<span class="btn ghost">${esc(when)}</span>` : '';
-      return `<article class="drop ${d.st}${d.exclusive ? ' excl' : ''} rise" style="--i:${i}">
-        <div class="pic">${img ? `<img src="${esc(img)}" alt="">` : ''}<span class="tag ${d.st}">${label[d.st]}</span>${d.exclusive ? '<span class="seal">Members only</span>' : ''}</div>
-        <div class="body"><h2>${esc(d.name)}</h2><p>${esc(d.blurb)}</p>${extra}${cta}</div>
+    const items = list();
+    $('empty').hidden = items.length > 0;
+    $('count').textContent = `${items.length} ${items.length === 1 ? 'piece' : 'pieces'}`;
+    // In the full view, sold-out pieces move to a quieter archive strip under the grid.
+    const archived = filter === 'all' ? items.filter(d => d.st === 'gone') : [];
+    const shown = filter === 'all' ? items.filter(d => d.st !== 'gone') : items;
+    $('archive').hidden = !archived.length;
+    $('archiveList').innerHTML = archived.map(d => `<button class="old" type="button" data-id="${SP.esc(d.id)}"><span class="duo"><img src="${SP.esc(SP.safeUrl(d.image))}" alt="" loading="lazy"></span><span><span class="h-bebas">${SP.esc(d.name)}</span><span class="muted" style="display:block;font-size:.85rem">Sold out ${new Date(d.date).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}</span></span></button>`).join('');
+    grid.innerHTML = shown.map((d, i) => {
+      const c = clockFor(d), img = SP.safeUrl(d.image);
+      return `<article class="piece ${d.st}${i === 0 && filter === 'all' ? ' feature' : ''}" data-reveal="${i % 4}" data-id="${SP.esc(d.id)}" tabindex="0" role="button" aria-label="${SP.esc(d.name)}">
+        <div class="duo" data-reveal="${(i % 4) + 1}">${img ? `<img src="${SP.esc(img)}" alt="" loading="lazy">` : ''}</div>
+        <div class="flags"><span class="tag ${d.st}">${label[d.st]}</span>${d.exclusive ? '<span class="seal">Members only</span>' : ''}</div>
+        <button class="save" type="button" aria-pressed="${saved.has(d.id)}" aria-label="Save ${SP.esc(d.name)}" data-save="${SP.esc(d.id)}">${saved.has(d.id) ? 'Saved' : 'Save'}</button>
+        <div class="meta">
+          <h2>${SP.esc(d.name)}</h2>${d.sample ? '<span class="sample">Placeholder piece</span>' : ''}
+          <div class="row"><span class="price">${SP.esc(d.price || '')}</span>${c ? `<span class="clock" data-t="${c.t}">${SP.left(c.t - Date.now()).replace(/ \d+s$/, '')}</span>` : ''}</div>
+        </div>
       </article>`;
     }).join('');
+    SP.reveal && SP.reveal(grid);
   }
 
-  // Tick the countdowns once a second; when one runs out, redraw so the drop flips to live.
+  function open(id) {
+    const d = list().find(x => x.id === id) || drops.map(x => ({ ...x, st: statusOf(x) })).find(x => x.id === id); if (!d) return;
+    active = d; size = null;
+    $('dImg').src = SP.safeUrl(d.image);
+    $('dTitle').textContent = d.name; $('dBlurb').textContent = d.blurb || ''; $('dPrice').textContent = d.price || '';
+    $('dFlags').innerHTML = `<span class="tag ${d.st}">${label[d.st]}</span>${d.exclusive ? '<span class="seal">Members only</span>' : ''}`;
+    const c = clockFor(d);
+    $('dClock').innerHTML = c ? `<div class="label">${c.text}</div><div class="clock" data-t="${c.t}">${SP.left(c.t - Date.now())}</div>` : '';
+    const sizes = d.sizes || [];
+    $('dSizesWrap').hidden = !sizes.length || d.st === 'gone';
+    $('dSizes').innerHTML = sizes.map(s => `<button type="button" aria-pressed="false" data-size="${SP.esc(s)}">${SP.esc(s)}</button>`).join('');
+    ctas(); $('dlg').showModal();
+  }
+
+  function ctas() {
+    const d = active, link = SP.safeUrl(d.link), needSize = (d.sizes || []).length && !size;
+    let html = '';
+    if (d.st === 'live' && link) html += needSize ? `<button class="btn" type="button" disabled>Pick a size</button>` : `<a class="btn" href="${SP.esc(link)}" rel="noopener" target="_blank">${d.exclusive ? 'Claim yours' : 'Shop early'}${size ? `, size ${SP.esc(size)}` : ''}</a>`;
+    if (d.st === 'soon') html += `<button class="btn" type="button" data-remind>Add a reminder to my calendar</button>`;
+    html += `<button class="btn line" type="button" data-save="${SP.esc(d.id)}" aria-pressed="${saved.has(d.id)}">${saved.has(d.id) ? 'Saved' : 'Save for later'}</button>`;
+    html += `<button class="btn line" type="button" data-share>Copy link</button>`;
+    $('dCtas').innerHTML = html;
+  }
+
+  // A real calendar reminder: builds an .ics file the phone or laptop calendar opens.
+  function remind(d) {
+    const z = t => new Date(t).toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+    const start = Date.parse(d.date);
+    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Smugglers Paradise//Vault//EN', 'BEGIN:VEVENT', `UID:${d.id}@smugglersparadise.club`, `DTSTAMP:${z(Date.now())}`,
+      `DTSTART:${z(start)}`, `DTEND:${z(start + 3600e3)}`, `SUMMARY:Vault unlock: ${d.name.replace(/[,;]/g, ' ')}`, `URL:${location.origin}/members/vault/#${d.id}`,
+      'BEGIN:VALARM', 'TRIGGER:-PT15M', 'ACTION:DISPLAY', 'DESCRIPTION:Vault unlock in 15 minutes', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = `${d.id}.ics`; a.click();
+    SP.toast('Reminder file downloaded');
+  }
+
+  function toggleSave(id) {
+    saved.has(id) ? saved.delete(id) : saved.add(id);
+    SP.set('vault_saved', [...saved]); SP.toast(saved.has(id) ? 'Saved' : 'Removed from saved');
+    render(); if ($('dlg').open) ctas();
+  }
+
+  $('archiveList').addEventListener('click', e => { const o = e.target.closest('.old'); if (o) open(o.dataset.id); });
+  grid.addEventListener('click', e => {
+    const s = e.target.closest('[data-save]'); if (s) { e.stopPropagation(); return toggleSave(s.dataset.save); }
+    const p = e.target.closest('.piece'); if (p) open(p.dataset.id);
+  });
+  grid.addEventListener('keydown', e => { const p = e.target.closest('.piece'); if (p && (e.key === 'Enter' || e.key === ' ') && e.target === p) { e.preventDefault(); open(p.dataset.id); } });
+  $('dSizes').addEventListener('click', e => { const b = e.target.closest('[data-size]'); if (!b) return; size = b.dataset.size; $('dSizes').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); ctas(); });
+  $('dCtas').addEventListener('click', e => {
+    if (e.target.closest('[data-remind]')) remind(active);
+    if (e.target.closest('[data-save]')) toggleSave(active.id);
+    if (e.target.closest('[data-share]')) navigator.clipboard.writeText(`${location.origin}/members/vault/#${active.id}`).then(() => SP.toast('Link copied. Members only.')).catch(() => SP.toast('Copy failed'));
+  });
+  $('dClose').addEventListener('click', () => $('dlg').close());
+  $('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').close(); });
+  $('dlg').addEventListener('close', () => history.replaceState(null, '', location.pathname));
+
+  document.querySelectorAll('.filters button').forEach(b => b.addEventListener('click', () => {
+    filter = b.dataset.f; document.querySelectorAll('.filters button').forEach(x => x.setAttribute('aria-pressed', x === b)); render();
+  }));
+
   setInterval(() => {
     let flip = false;
     document.querySelectorAll('[data-t]').forEach(el => {
-      const ms = +el.dataset.t - Date.now();
-      if (ms <= 0) flip = true;
-      (el.querySelector('span') || el).textContent = left(ms);
+      const ms = +el.dataset.t - Date.now(); if (ms <= 0) flip = true;
+      el.textContent = el.closest('dialog') ? SP.left(ms) : SP.left(ms).replace(/ \d+s$/, '');
     });
     if (flip) render();
   }, 1000);
 
-  document.querySelectorAll('.filters button').forEach(b => b.addEventListener('click', () => {
-    filter = b.dataset.f;
-    document.querySelectorAll('.filters button').forEach(x => x.setAttribute('aria-pressed', x === b));
-    render();
-  }));
-
-  fetch('/members/drops.json', { cache: 'no-store' }).then(r => r.json()).then(j => { drops = j.drops || []; render(); })
-    .catch(() => { empty.hidden = false; });
+  fetch('/members/drops.json', { cache: 'no-store' }).then(r => r.json()).then(j => {
+    drops = (j.drops || []).map((d, i) => ({ id: d.id || 'piece-' + i, ...d })); render();
+    if (location.hash) open(decodeURIComponent(location.hash.slice(1)));
+  }).catch(() => { $('empty').hidden = false; $('empty').textContent = 'The Vault list could not load. Refresh to try again.'; });
+});
 </script>
 </body>
 </html>
