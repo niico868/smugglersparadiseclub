@@ -3,6 +3,7 @@
 // The Worker only runs first for /api/* and /members/* (see wrangler.jsonc):
 //   POST /api/enter  { code }  -> checks the code with Supabase, sets a signed sign-in cookie
 //   GET  /api/leave            -> signs out
+//   GET  /api/me               -> the signed-in member's number and membership end date
 //   /members/*                 -> only for signed-in members, everyone else goes back to /
 //
 // Variables (Worker → Settings → Variables and Secrets):
@@ -62,7 +63,7 @@ async function enter(request, env) {
   const exp = Math.min(membershipEnd, now + MAX_SESSION);
   let token;
   try {
-    token = await createToken({ m: result.member, exp }, env.SESSION_SECRET);
+    token = await createToken({ m: result.member, until: membershipEnd, exp }, env.SESSION_SECRET);
   } catch (e) {
     console.error('Sign-in cookie failed: is SESSION_SECRET set?', e);
     return json({ ok: false, error: 'not_configured' }, 500);
@@ -82,8 +83,17 @@ function leave() {
   });
 }
 
+const readSession = (request, env) => readToken(getCookie(request, COOKIE), env.SESSION_SECRET).catch(() => null);
+
+// Used by the members hub to show the member card. Older sign-ins have no `until`, so the page shows a dash.
+async function me(request, env) {
+  const session = await readSession(request, env);
+  if (!session) return json({ ok: false }, 401);
+  return json({ ok: true, member: session.m, until: session.until || null });
+}
+
 async function members(request, env) {
-  const session = await readToken(getCookie(request, COOKIE), env.SESSION_SECRET).catch(() => null);
+  const session = await readSession(request, env);
   if (!session) {
     return new Response(null, { status: 302, headers: { Location: '/', 'Cache-Control': 'no-store' } });
   }
@@ -101,6 +111,7 @@ export default {
       return request.method === 'POST' ? enter(request, env) : json({ ok: false }, 405, { Allow: 'POST' });
     }
     if (pathname === '/api/leave') return leave();
+    if (pathname === '/api/me') return me(request, env);
     if (pathname === '/members' || pathname.startsWith('/members/')) return members(request, env);
     if (pathname.startsWith('/api/')) return json({ ok: false }, 404);
 

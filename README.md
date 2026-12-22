@@ -11,6 +11,7 @@ Members-only site. Visitors enter their personal code on the password page; a go
 | Code check | `POST /api/enter` | Sends the code to Supabase, sets a signed sign-in cookie |
 | Members guard | `/members/*` | Sends anyone without a valid cookie back to `/` |
 | Sign out | `/api/leave` | Clears the cookie |
+| Member card | `GET /api/me` | Returns the signed-in member's id and membership end date for the hub card |
 | Codes | `supabase/migrations/001_member_codes.sql` | `member_codes` table, locked; checked only through `redeem_member_code()` |
 
 Code rules: each customer gets one unique code. The first use starts a 12-month membership; the same code signs them back in until it expires or is revoked.
@@ -40,3 +41,19 @@ Recommended: **Security → WAF → Rate limiting** on `/api/enter` (for example
 
 ## Local preview
 Put the three variables in a `.dev.vars` file (never commit it), then run `npx wrangler dev`.
+
+## Members area
+
+Everything under `public/members/` is only served to signed-in members (the Worker checks the cookie first).
+
+| Page | Path | What's there |
+| --- | --- | --- |
+| Hub | `/members/` | Member card (number + valid until), links to each section |
+| Paradise Run | `/members/run/` | Coming-soon teaser |
+| The Arcade | `/members/arcade/` | Crack the Safe, a code-breaking game; best score saved in the browser |
+| The Vault | `/members/vault/` | Members-only pieces first, then early-access drops with countdowns |
+
+Shared styles live in `public/members/members.css`.
+
+### Adding a piece to The Vault
+Edit `public/members/drops.json` and push. Each entry: `name`, `exclusive` (true = members only, shown first), `status` (`soon`, `live`, `gone`), `date` (when members get it), optional `public_date`, `blurb`, `image`, `link`. A `soon` piece flips to live by itself when its date passes. Delete the `SAMPLE` entries before launch.

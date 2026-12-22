@@ -1,0 +1,42 @@
+{
+  "_how_to_edit": "One entry per piece. exclusive: true = members-only, never sold on smugpara.com (shown first). status: soon | live | gone. date: when members get access (ISO time, Trinidad is -04:00). public_date (optional, early drops only): when the public store gets it. link: the members-only buy link. image: a path in /public or a full https link. Delete the SAMPLE entries before launch.",
+  "drops": [
+    {
+      "name": "SAMPLE · Vault tee 001",
+      "exclusive": true,
+      "status": "live",
+      "date": "2026-12-20T12:00:00-04:00",
+      "blurb": "Placeholder. Members only, never on the public store.",
+      "image": "/assets/logo-skull.webp",
+      "link": "https://www.smugpara.com"
+    },
+    {
+      "name": "SAMPLE · Vault piece 002",
+      "exclusive": true,
+      "status": "soon",
+      "date": "2027-01-10T19:00:00-04:00",
+      "blurb": "Placeholder. Members-only, numbered run.",
+      "image": "/assets/logo-world.webp",
+      "link": "https://www.smugpara.com"
+    },
+    {
+      "name": "SAMPLE · Drop 002 early access",
+      "exclusive": false,
+      "status": "soon",
+      "date": "2027-01-15T19:00:00-04:00",
+      "public_date": "2027-01-17T19:00:00-04:00",
+      "blurb": "Placeholder. Members get in 48 hours before the public.",
+      "image": "/assets/logo-eagle.webp",
+      "link": "https://www.smugpara.com"
+    },
+    {
+      "name": "SAMPLE · Drop 001",
+      "exclusive": false,
+      "status": "gone",
+      "date": "2026-11-07T12:00:00-04:00",
+      "blurb": "Placeholder. Sold out.",
+      "image": "/assets/logo-sp.webp",
+      "link": ""
+    }
+  ]
+}

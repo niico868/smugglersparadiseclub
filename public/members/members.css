@@ -1,0 +1,68 @@
+/* Shared look for every page inside the members area.
+   Same palette and fonts as the password page: black ground, red and coral, warm off-white, never pure white. */
+:root {
+  --ink: #050404; --panel: #0e0b0a; --panel-hi: #161110; --line: #2a1d18;
+  --red: #c3161f; --red-hi: #e0262f; --coral: #f2554d; --brown: #8a5a3e;
+  --white: #f4efe7; --bone: #d9d1c4; --dim: #8f857a;
+  --pirate: "Pirata One", "Old English Text MT", Georgia, serif;
+  --bebas: "Bebas Neue", "Oswald", Impact, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --u: clamp(10px, 1.6vh, 18px);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body { margin: 0; background: var(--ink); color: var(--bone); font-family: var(--mono); font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+::selection { background: var(--red); color: var(--ink); }
+a { color: inherit; }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 1px solid var(--white); outline-offset: 3px; }
+img { max-width: 100%; height: auto; display: block; }
+
+/* Top bar: emblem home link on the left, section links, sign out on the right */
+.bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: calc(var(--u) * 2);
+  padding: calc(var(--u) * .9) max(20px, env(safe-area-inset-right, 0px)) calc(var(--u) * .9) max(20px, env(safe-area-inset-left, 0px));
+  background: rgba(5, 4, 4, .88); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.bar .home img { width: 54px; }
+.bar nav { display: flex; gap: calc(var(--u) * 1.6); flex: 1; overflow-x: auto; scrollbar-width: none; }
+.bar nav a, .bar .out { font-family: var(--bebas); letter-spacing: .2em; font-size: 1rem; text-decoration: none; color: var(--dim); white-space: nowrap; }
+.bar nav a:hover, .bar nav a[aria-current="page"] { color: var(--white); }
+.bar nav a[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--red); }
+.bar .out { color: var(--brown); font-size: .85rem; }
+.bar .out:hover { color: var(--coral); }
+
+.wrap { width: 100%; max-width: 68rem; margin: 0 auto; padding: calc(var(--u) * 4) max(20px, env(safe-area-inset-right, 0px)) calc(var(--u) * 6) max(20px, env(safe-area-inset-left, 0px)); }
+.kicker { margin: 0; font-family: var(--bebas); letter-spacing: .35em; font-size: .85rem; color: var(--coral); }
+h1, .title { margin: 0; font-family: var(--pirate); font-weight: 400; color: var(--red); font-size: clamp(2.4rem, 8vw, 4.2rem); line-height: 1.05; }
+h2 { margin: 0; font-family: var(--bebas); font-weight: 400; letter-spacing: .12em; color: var(--white); font-size: 1.6rem; }
+.lede { margin: calc(var(--u) * .8) 0 0; max-width: 38rem; color: var(--bone); }
+.muted { color: var(--dim); }
+
+.btn { display: inline-block; font-family: var(--bebas); letter-spacing: .2em; font-size: 1.05rem; padding: .55em 1.4em .45em; border: 0; border-radius: 2px; cursor: pointer; text-decoration: none;
+  background: var(--red); color: var(--white); transition: background .2s, transform .1s; }
+.btn:hover { background: var(--red-hi); }
+.btn:active { transform: translateY(1px); }
+.btn.ghost { background: transparent; color: var(--bone); box-shadow: inset 0 0 0 1px var(--line); }
+.btn.ghost:hover { box-shadow: inset 0 0 0 1px var(--coral); color: var(--white); }
+.btn[disabled] { opacity: .4; cursor: default; }
+
+.tag { display: inline-block; font-family: var(--bebas); letter-spacing: .2em; font-size: .78rem; padding: .2em .7em .1em; border: 1px solid currentColor; border-radius: 2px; }
+.tag.live { color: var(--coral); }
+.tag.soon { color: var(--bone); }
+.tag.gone { color: var(--dim); }
+
+.foot { border-top: 1px solid var(--line); padding: calc(var(--u) * 2) 20px calc(var(--u) * 3); display: flex; justify-content: center; gap: calc(var(--u) * 2); flex-wrap: wrap;
+  font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; }
+.foot a { color: var(--brown); text-decoration: none; }
+.foot a:hover { color: var(--coral); }
+
+/* Pieces fall into place on load, like the password page */
+.rise { opacity: 0; transform: translateY(10px); animation: rise .6s cubic-bezier(.2, .7, .2, 1) forwards; animation-delay: calc(var(--i, 0) * 70ms); }
+@keyframes rise { to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .rise { animation: none; opacity: 1; transform: none; } }
+@media (max-width: 560px) {
+  .bar { gap: 12px; }
+  .bar .home img { width: 40px; }
+  .bar nav { gap: 12px; }
+  .bar nav a { font-size: .85rem; letter-spacing: .12em; }
+  .bar .out { font-size: .75rem; letter-spacing: .12em; }
+}

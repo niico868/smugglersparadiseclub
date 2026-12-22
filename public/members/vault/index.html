@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>The Vault · Smuggler's Paradise</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#050404">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500&family=Pirata+One&display=swap">
+<link rel="stylesheet" href="/members/members.css">
+<style>
+  .grid { margin-top: calc(var(--u) * 3); display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 14px; }
+  .drop { background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; }
+  .drop .pic { aspect-ratio: 1; display: grid; place-items: center; background: radial-gradient(70% 70% at 50% 40%, #1c1311, #070505); position: relative; }
+  .drop .pic img { width: 62%; object-fit: contain; }
+  .drop.gone .pic img { filter: grayscale(1) brightness(.5); }
+  .drop .pic .tag { position: absolute; top: .9rem; left: .9rem; background: rgba(5,4,4,.7); }
+  .drop .body { padding: 1rem 1.1rem 1.2rem; display: flex; flex-direction: column; gap: .45rem; flex: 1; }
+  .drop h2 { font-size: 1.45rem; }
+  .drop p { margin: 0; font-size: .85rem; }
+  .drop .clock { font-family: var(--bebas); letter-spacing: .18em; color: var(--coral); font-size: 1.25rem; }
+  .drop .clock small { color: var(--dim); font-size: .7rem; letter-spacing: .25em; display: block; }
+  .drop .btn { margin-top: auto; align-self: start; }
+  .drop .seal { position: absolute; bottom: .9rem; right: .9rem; font-family: var(--pirate); color: var(--coral); font-size: 1.05rem; transform: rotate(-6deg); padding: .1em .5em; border: 1px solid var(--coral); border-radius: 3px; background: rgba(5,4,4,.7); }
+  .drop.excl { box-shadow: inset 0 0 0 1px #4a1c18; }
+  .empty { margin-top: calc(var(--u) * 3); color: var(--dim); }
+  .filters { margin-top: calc(var(--u) * 2.5); display: flex; gap: 8px; flex-wrap: wrap; }
+  .filters button { font: inherit; font-family: var(--bebas); letter-spacing: .2em; background: none; color: var(--dim); border: 1px solid var(--line); border-radius: 2px; padding: .3em 1em .2em; cursor: pointer; }
+  .filters button[aria-pressed="true"] { color: var(--white); border-color: var(--red); }
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="home" href="/members/" aria-label="Members hub"><img src="/assets/logo-skull.webp" width="900" height="700" alt=""></a>
+  <nav aria-label="Members area"><a href="/members/">Hub</a><a href="/members/run/">Paradise Run</a><a href="/members/arcade/">Arcade</a><a href="/members/vault/" aria-current="page">The Vault</a></nav>
+  <a class="out" href="/api/leave">Sign out</a>
+</header>
+
+<main class="wrap">
+  <p class="kicker rise" style="--i:0">03 · Exclusives</p>
+  <h1 class="rise" style="--i:1">The Vault</h1>
+  <p class="lede rise" style="--i:2">Pieces made only for members. They never show on the public store. Early access to the public drops sits below.</p>
+  <div class="filters rise" style="--i:3" role="group" aria-label="Show">
+    <button aria-pressed="true" data-f="all">All</button>
+    <button aria-pressed="false" data-f="excl">Members only</button>
+    <button aria-pressed="false" data-f="live">Live</button>
+    <button aria-pressed="false" data-f="soon">Coming</button>
+    <button aria-pressed="false" data-f="gone">Archive</button>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="empty" hidden>Nothing here yet. Check back soon.</p>
+</main>
+<footer class="foot">
+  <a href="https://www.smugpara.com" rel="noopener">Smugpara.com</a>
+  <a href="/terms.html">Terms</a>
+  <a href="https://www.instagram.com/smugglerparadise" rel="noopener">Instagram</a>
+  <a href="https://www.tiktok.com/@smugglerparadise" rel="noopener">TikTok</a>
+  <a href="https://www.facebook.com/share/1KfffKuDbd/" rel="noopener">Facebook</a>
+</footer>
+
+<script>
+  const grid = document.getElementById('grid'), empty = document.getElementById('empty');
+  const label = { live: 'Live now', soon: 'Coming', gone: 'Sold out' };
+  const order = { live: 0, soon: 1, gone: 2 };
+  let drops = [], filter = 'all';
+
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const safeUrl = u => /^(https:\/\/|\/)/.test(u || '') ? u : '';
+  // A "soon" drop whose time has passed counts as live, so nobody has to edit the file at the exact minute.
+  const statusOf = d => d.status === 'soon' && Date.parse(d.date) <= Date.now() ? 'live' : d.status;
+
+  function left(ms) {
+    const s = Math.max(0, Math.floor(ms / 1000));
+    const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+    return `${d}D ${String(h).padStart(2, '0')}H ${String(m).padStart(2, '0')}M ${String(x).padStart(2, '0')}S`;
+  }
+
+  function render() {
+    const list = drops.map(d => ({ ...d, st: statusOf(d) }))
+      .filter(d => filter === 'all' || (filter === 'excl' ? d.exclusive : d.st === filter))
+      // Members-only pieces first, then live before coming before sold out, then by date.
+      .sort((a, b) => (b.exclusive ? 1 : 0) - (a.exclusive ? 1 : 0) || order[a.st] - order[b.st] || Date.parse(a.date) - Date.parse(b.date));
+    empty.hidden = list.length > 0;
+    grid.innerHTML = list.map((d, i) => {
+      const img = safeUrl(d.image), link = safeUrl(d.link);
+      const when = new Date(d.date).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+      let extra = '';
+      if (d.st === 'soon') extra = `<div class="clock" data-t="${Date.parse(d.date)}"><small>Members unlock in</small><span>${left(Date.parse(d.date) - Date.now())}</span></div>`;
+      if (d.st === 'live' && d.public_date && Date.parse(d.public_date) > Date.now()) extra = `<div class="clock"><small>Public gets it in</small><span data-t="${Date.parse(d.public_date)}">${left(Date.parse(d.public_date) - Date.now())}</span></div>`;
+      const cta = d.st === 'live' && link ? `<a class="btn" href="${esc(link)}" rel="noopener">${d.exclusive ? 'Claim yours' : 'Shop early'}</a>`
+        : d.st === 'soon' ? `<span class="btn ghost">${esc(when)}</span>` : '';
+      return `<article class="drop ${d.st}${d.exclusive ? ' excl' : ''} rise" style="--i:${i}">
+        <div class="pic">${img ? `<img src="${esc(img)}" alt="">` : ''}<span class="tag ${d.st}">${label[d.st]}</span>${d.exclusive ? '<span class="seal">Members only</span>' : ''}</div>
+        <div class="body"><h2>${esc(d.name)}</h2><p>${esc(d.blurb)}</p>${extra}${cta}</div>
+      </article>`;
+    }).join('');
+  }
+
+  // Tick the countdowns once a second; when one runs out, redraw so the drop flips to live.
+  setInterval(() => {
+    let flip = false;
+    document.querySelectorAll('[data-t]').forEach(el => {
+      const ms = +el.dataset.t - Date.now();
+      if (ms <= 0) flip = true;
+      (el.querySelector('span') || el).textContent = left(ms);
+    });
+    if (flip) render();
+  }, 1000);
+
+  document.querySelectorAll('.filters button').forEach(b => b.addEventListener('click', () => {
+    filter = b.dataset.f;
+    document.querySelectorAll('.filters button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    render();
+  }));
+
+  fetch('/members/drops.json', { cache: 'no-store' }).then(r => r.json()).then(j => { drops = j.drops || []; render(); })
+    .catch(() => { empty.hidden = false; });
+</script>
+</body>
+</html>
