@@ -311,14 +311,14 @@ document.addEventListener('DOMContentLoaded', () => {
     else if ((e.key === 'p' || e.key === 'P') && state === 'play') { paused = !paused; SP.toast(paused ? 'Paused' : 'Back on the water'); }
   });
   screen.addEventListener('pointerdown', e => {
-    if (state !== 'play' || e.target.closest('button')) return;
+    if (state !== 'play' || e.target.closest('button') || e.pointerType === 'touch') return; // touch is handled below
     const r = screen.getBoundingClientRect();
     move(e.clientY - r.top < r.height / 2 ? -1 : 1);
   });
   // Swipe up or down on a phone also switches lanes.
   let sy = null;
   screen.addEventListener('touchstart', e => { sy = e.touches[0].clientY; }, { passive: true });
-  screen.addEventListener('touchend', e => { if (sy === null) return; const dy = e.changedTouches[0].clientY - sy; sy = null; if (Math.abs(dy) > 30) move(dy < 0 ? -1 : 1); }, { passive: true });
+  screen.addEventListener('touchend', e => { if (sy === null) return; const dy = e.changedTouches[0].clientY - sy; sy = null; if (state !== 'play' || e.target.closest('button')) return; if (Math.abs(dy) > 30) move(dy < 0 ? -1 : 1); else { const r = screen.getBoundingClientRect(); move(e.changedTouches[0].clientY - r.top < r.height / 2 ? -1 : 1); } }, { passive: true });
   document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') paused = true; });
   $('go').addEventListener('click', start);
 
