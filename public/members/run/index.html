@@ -10,17 +10,40 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#050404">
+<link rel="preload" href="/members/fonts/smuggler-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://images.unsplash.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500&family=Pirata+One&display=swap">
 <link rel="stylesheet" href="/members/members.css">
+<script src="/members/members.js" defer></script>
 <style>
-  .stage { min-height: 60vh; display: grid; place-items: center; text-align: center; position: relative; overflow: hidden; }
-  .stage .big { font-family: var(--pirate); color: var(--red); font-size: clamp(3.4rem, 14vw, 8rem); line-height: .95; margin: 0; }
-  .stage .road { position: absolute; inset: auto 0 12% 0; height: 2px; background: repeating-linear-gradient(90deg, var(--line) 0 40px, transparent 40px 80px); animation: road 1.2s linear infinite; }
-  @keyframes road { to { background-position: -80px 0; } }
-  .stage p { max-width: 30rem; margin: 1rem auto 0; }
-  @media (prefers-reduced-motion: reduce) { .stage .road { animation: none; } }
+  .stage { display: grid; grid-template-columns: minmax(0, 3fr) minmax(15rem, 1fr); gap: clamp(20px, 3vw, 48px); margin-top: clamp(24px, 4vh, 48px); }
+  .screen { position: relative; aspect-ratio: 16 / 9; background: #070506; box-shadow: inset 0 0 0 1px var(--seam); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .screen canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .hud { position: absolute; top: 14px; left: 16px; right: 16px; display: flex; justify-content: space-between; pointer-events: none; font-family: var(--bebas); letter-spacing: .12em; color: var(--bone); font-size: clamp(1rem, 1.6vw, 1.4rem); text-shadow: 0 1px 8px #000; }
+  .hud b { font-weight: 400; color: var(--coral); }
+  .over { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; background: radial-gradient(60% 60% at 50% 50%, rgba(5,4,4,.55), rgba(5,4,4,.86)); transition: opacity .5s var(--ease); }
+  .over[hidden] { display: grid; opacity: 0; pointer-events: none; }
+  .over .display { font-size: clamp(2.6rem, 7vw, 6rem); }
+  .over p { margin: 10px auto 22px; max-width: 26rem; color: var(--sand); }
+  .over .score { font-family: var(--display); color: var(--coral); font-size: clamp(1.6rem, 3vw, 2.6rem); }
+  .side { display: grid; gap: 28px; align-content: start; }
+  .side h2 { font-family: var(--bebas); letter-spacing: .1em; color: var(--bone); font-size: 1.5rem; margin-bottom: 10px; }
+  .log { margin: 0; padding: 0; list-style: none; counter-reset: r; }
+  .log li { counter-increment: r; display: grid; grid-template-columns: 2rem 1fr auto; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--seam); }
+  .log li::before { content: counter(r); font-family: var(--display); color: var(--red); font-size: 1.3rem; line-height: 1; }
+  .log li span:last-child { color: var(--ash); font-size: .85rem; }
+  .log .empty { grid-template-columns: 1fr; color: var(--ash); }
+  .log .empty::before { content: none; }
+  .keys { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; margin: 0; font-size: .9rem; }
+  .keys dt { font-family: var(--bebas); letter-spacing: .1em; color: var(--bone); }
+  .keys dd { margin: 0; }
+  .legend { display: grid; gap: 10px; font-size: .9rem; }
+  .legend span { display: flex; gap: 12px; align-items: center; }
+  .legend i { width: 14px; height: 14px; display: inline-block; flex: none; }
+  @media (max-width: 960px) { .stage { grid-template-columns: 1fr; } .screen { aspect-ratio: 4 / 3; } }
+  @media (max-width: 560px) { .screen { aspect-ratio: 3 / 4; } }
 </style>
 </head>
 <body>
@@ -30,24 +53,280 @@
   <a class="out" href="/api/leave">Sign out</a>
 </header>
 
-<main class="wrap">
-  <section class="stage">
-    <div>
-      <p class="kicker rise" style="--i:0">01 · Members only</p>
-      <h1 class="big rise" style="--i:1">Paradise Run</h1>
-      <p class="rise" style="--i:2">The members' run is being loaded onto the boat. Details drop here first, before anywhere else.</p>
-      <p class="rise muted" style="--i:3"><span class="tag soon">Coming soon</span></p>
+<main class="frame">
+  <header class="head">
+    <h1 class="display page-title" data-split>Paradise Run</h1>
+    <div class="side" data-reveal="6">
+      <p class="lede">Get the boat home before sunrise. Switch lanes to dodge rocks and patrol lights. Every crate you pick up adds 50 to your run.</p>
+      <span class="tag live">Members only</span>
     </div>
-    <div class="road" aria-hidden="true"></div>
+  </header>
+
+  <section class="stage" data-reveal="8">
+    <div class="screen" id="screen">
+      <canvas id="c" aria-label="Paradise Run game"></canvas>
+      <div class="hud" aria-live="off"><span>Distance <b id="dist">0</b> m</span><span>Crates <b id="crates">0</b></span><span>Best <b id="best">0</b> m</span></div>
+      <div class="over" id="over">
+        <div>
+          <h2 class="display" id="overTitle">Paradise Run</h2>
+          <p id="overText">Up and down to switch lanes. On a phone, tap the top or bottom half of the screen.</p>
+          <div class="score" id="overScore" hidden></div>
+          <p hidden></p>
+          <button class="btn" id="go" type="button">Start the run</button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="side">
+      <div>
+        <h2>Your top runs</h2>
+        <ol class="log" id="log"></ol>
+      </div>
+      <div>
+        <h2>Controls</h2>
+        <dl class="keys">
+          <dt>Up / W</dt><dd>Lane up</dd>
+          <dt>Down / S</dt><dd>Lane down</dd>
+          <dt>Tap</dt><dd>Top or bottom half of the screen</dd>
+          <dt>P</dt><dd>Pause</dd>
+        </dl>
+      </div>
+      <div class="legend">
+        <span><i style="background:#f2554d"></i>Crate, plus 50</span>
+        <span><i style="background:#2a1d18;box-shadow:inset 0 0 0 1px #8f857a"></i>Rock, ends the run</span>
+        <span><i style="background:rgba(195,22,31,.6)"></i>Patrol light, ends the run</span>
+      </div>
+    </aside>
   </section>
 </main>
+<div class="signature" aria-hidden="true"><span>Smuggler's Paradise</span></div>
 <footer class="foot">
-  <a href="https://www.smugpara.com" rel="noopener">Smugpara.com</a>
-  <a href="/terms.html">Terms</a>
-  <a href="https://www.instagram.com/smugglerparadise" rel="noopener">Instagram</a>
-  <a href="https://www.tiktok.com/@smugglerparadise" rel="noopener">TikTok</a>
-  <a href="https://www.facebook.com/share/1KfffKuDbd/" rel="noopener">Facebook</a>
+  <span>Smugglers Paradise LLC, Trinidad and Tobago</span>
+  <nav aria-label="Elsewhere">
+    <a href="https://www.smugpara.com" rel="noopener">Smugpara.com</a>
+    <a href="https://www.instagram.com/smugglerparadise" rel="noopener">Instagram</a>
+    <a href="https://www.tiktok.com/@smugglerparadise" rel="noopener">TikTok</a>
+    <a href="https://www.facebook.com/share/1KfffKuDbd/" rel="noopener">Facebook</a>
+    <a href="/terms.html">Terms</a>
+    <a href="/api/leave">Sign out</a>
+  </nav>
 </footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <!-- Brand tritone for every photo: shadows black, mids blood red, highlights bone -->
+  <filter id="tritone" color-interpolation-filters="sRGB">
+    <feColorMatrix type="matrix" values=".3 .59 .11 0 0  .3 .59 .11 0 0  .3 .59 .11 0 0  0 0 0 1 0"/>
+    <feComponentTransfer>
+      <feFuncR type="table" tableValues="0.02 0.15 0.52 0.95"/>
+      <feFuncG type="table" tableValues="0.016 0.03 0.09 0.93"/>
+      <feFuncB type="table" tableValues="0.016 0.035 0.11 0.88"/>
+    </feComponentTransfer>
+  </filter>
+</svg>
 
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.getElementById('c'), ctx = cv.getContext('2d'), screen = document.getElementById('screen');
+  const $ = id => document.getElementById(id);
+  const LANES = 3;
+  let W, H, dpr, state = 'ready', t0 = 0, last = 0;
+  let boat, things, speed, dist, crates, spawnIn, stars, shake, paused = false;
+
+  function size() {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = screen.clientWidth; H = screen.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    stars = Array.from({ length: Math.round(W * H / 5000) }, () => ({ x: Math.random() * W, y: Math.random() * H * .45, r: Math.random() * 1.2 + .2, s: Math.random() * .3 + .05 }));
+    if (!boat) reset();
+    if (state !== 'play') draw(0);
+  }
+  const seaTop = () => H * .42;
+  const laneY = i => seaTop() + (H - seaTop()) * (i + .5) / LANES;
+  const unit = () => Math.min(W / 16, (H - seaTop()) / LANES * .9);
+
+  function reset() {
+    boat = { lane: 1, y: laneY(1), x: W * .2, tilt: 0 };
+    things = []; speed = W * .45; dist = 0; crates = 0; spawnIn = .6; shake = 0;
+  }
+
+  // Spawning: rocks and patrol lights block a lane; crates are the reward. Never block all lanes at once.
+  function spawn() {
+    const blocked = new Set();
+    const n = Math.random() < Math.min(.15 + dist / 6000, .5) ? 2 : 1;
+    while (blocked.size < n) blocked.add(Math.floor(Math.random() * LANES));
+    blocked.forEach(l => things.push({ kind: Math.random() < .4 ? 'patrol' : 'rock', lane: l, x: W + unit() * 2, seed: Math.random() }));
+    const free = [...Array(LANES).keys()].filter(l => !blocked.has(l));
+    if (Math.random() < .55) things.push({ kind: 'crate', lane: free[Math.floor(Math.random() * free.length)], x: W + unit() * (3 + Math.random() * 3), seed: Math.random() });
+    spawnIn = Math.max(.45, 1.25 - dist / 5000) * (W / speed) * .55 + Math.random() * .3;
+  }
+
+  function step(dt) {
+    speed = W * (.45 + Math.min(dist / 2500, 1.1) * .45);
+    dist += speed * dt / (W / 60);
+    spawnIn -= dt; if (spawnIn <= 0) spawn();
+    const ty = laneY(boat.lane);
+    boat.tilt += ((ty - boat.y) * .02 - boat.tilt) * Math.min(1, dt * 10);
+    boat.y += (ty - boat.y) * Math.min(1, dt * 14);
+    things.forEach(o => o.x -= speed * dt);
+    things = things.filter(o => o.x > -unit() * 4 && !o.hit);
+    const u = unit();
+    for (const o of things) {
+      if (o.lane !== boat.lane || Math.abs(o.x - boat.x) > u * .8 || Math.abs(laneY(o.lane) - boat.y) > u * .6) continue;
+      if (o.kind === 'crate') { o.hit = true; crates++; dist += 50; flash('+50'); }
+      else return crash();
+    }
+    if (shake) shake = Math.max(0, shake - dt * 30);
+    $('dist').textContent = Math.floor(dist).toLocaleString();
+    $('crates').textContent = crates;
+  }
+
+  let popups = [];
+  function flash(text) { popups.push({ text, x: boat.x, y: boat.y - unit(), life: 1 }); }
+
+  function crash() {
+    state = 'over'; shake = 12;
+    const score = Math.floor(dist);
+    const best = SP.get('run_best', 0);
+    SP.set('run_plays', SP.get('run_plays', 0) + 1);
+    const log = SP.get('run_log', []);
+    log.push({ m: score, c: crates, at: Date.now() }); log.sort((a, b) => b.m - a.m); SP.set('run_log', log.slice(0, 5));
+    if (score > best) SP.set('run_best', score);
+    $('overTitle').textContent = score > best ? 'New best run' : 'Caught';
+    $('overText').textContent = score > best ? 'Faith rewards the brave.' : 'The patrol got you this time.';
+    $('overScore').hidden = false; $('overScore').textContent = `${score.toLocaleString()} m, ${crates} crates`;
+    $('go').textContent = 'Run again';
+    setTimeout(() => { $('over').hidden = false; $('go').focus(); }, 500);
+    renderLog();
+  }
+
+  // ---------- Drawing ----------
+  function draw(dt) {
+    const u = unit(), st = seaTop();
+    ctx.save();
+    if (shake) ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
+    // sky
+    const g = ctx.createLinearGradient(0, 0, 0, st);
+    g.addColorStop(0, '#050404'); g.addColorStop(1, '#2a0a0c');
+    ctx.fillStyle = g; ctx.fillRect(-20, -20, W + 40, st + 20);
+    const k = state === 'play' ? speed * dt : 0;
+    ctx.fillStyle = '#f4efe7';
+    stars.forEach(s => { s.x -= k * s.s * .05; if (s.x < 0) s.x += W; ctx.globalAlpha = .4 + s.r * .4; ctx.fillRect(s.x, s.y, s.r, s.r); });
+    ctx.globalAlpha = 1;
+    // moon
+    ctx.fillStyle = '#f2554d'; ctx.beginPath(); ctx.arc(W * .82, st * .38, u * .9, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#050404'; ctx.beginPath(); ctx.arc(W * .82 + u * .35, st * .38 - u * .2, u * .85, 0, Math.PI * 2); ctx.fill();
+    // far islands, parallax
+    island(st, u * 1.4, .08, '#14090a', 1);
+    island(st, u * .9, .18, '#1d0c0d', 2);
+    // sea
+    const sg = ctx.createLinearGradient(0, st, 0, H);
+    sg.addColorStop(0, '#16080a'); sg.addColorStop(1, '#050404');
+    ctx.fillStyle = sg; ctx.fillRect(-20, st, W + 40, H - st + 20);
+    // moon path on water
+    ctx.fillStyle = 'rgba(242,85,77,.10)';
+    for (let i = 0; i < 18; i++) { const y = st + 6 + i * (H - st) / 18; const w = u * (1.2 + i * .25) * (1 + Math.sin(t0 * 2 + i) * .15); ctx.fillRect(W * .82 - w / 2, y, w, 2); }
+    // lane swell lines
+    ctx.strokeStyle = 'rgba(244,239,231,.06)'; ctx.lineWidth = 1;
+    for (let l = 0; l <= LANES; l++) {
+      const y = st + (H - st) * l / LANES;
+      ctx.beginPath();
+      for (let x = 0; x <= W; x += 16) ctx.lineTo(x, y + Math.sin((x + t0 * speed * .6) / 40) * 2);
+      ctx.stroke();
+    }
+    things.forEach(o => drawThing(o, u));
+    drawBoat(u);
+    popups = popups.filter(p => (p.life -= dt) > 0);
+    popups.forEach(p => { ctx.globalAlpha = p.life; ctx.fillStyle = '#f2554d'; ctx.font = `${u * .6}px "Smuggler Serif", "Pirata One", serif`; ctx.fillText(p.text, p.x, p.y - (1 - p.life) * u); });
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+
+  function island(st, h, par, color, seed) {
+    ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(0, st);
+    const off = (t0 * speed * par) % (W * 1.5);
+    for (let x = 0; x <= W + 20; x += 20) {
+      const X = x + off, n = Math.sin(X / 140 + seed) * .5 + Math.sin(X / 63 + seed * 3) * .3 + Math.sin(X / 300) * .4;
+      ctx.lineTo(x, st - Math.max(0, n) * h);
+    }
+    ctx.lineTo(W + 20, st); ctx.fill();
+  }
+
+  function drawThing(o, u) {
+    const y = laneY(o.lane), x = o.x;
+    if (o.kind === 'rock') {
+      ctx.fillStyle = '#1d1513'; ctx.strokeStyle = '#8f857a'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x - u * .7, y + u * .3);
+      ctx.lineTo(x - u * .4, y - u * (.3 + o.seed * .3)); ctx.lineTo(x - u * .05, y - u * .55); ctx.lineTo(x + u * .35, y - u * .25); ctx.lineTo(x + u * .7, y + u * .3);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = 'rgba(244,239,231,.25)'; ctx.beginPath(); ctx.moveTo(x - u * .8, y + u * .32); ctx.lineTo(x + u * .8, y + u * .32); ctx.stroke();
+    } else if (o.kind === 'patrol') {
+      // search light cone sweeping, then the patrol hull
+      const sweep = Math.sin(t0 * 3 + o.seed * 6) * .35;
+      const cone = ctx.createRadialGradient(x, y, 0, x, y, u * 1.6);
+      cone.addColorStop(0, 'rgba(224,38,47,.55)'); cone.addColorStop(1, 'rgba(195,22,31,0)');
+      ctx.fillStyle = cone; ctx.beginPath(); ctx.moveTo(x, y - u * .2);
+      ctx.arc(x, y - u * .2, u * 1.6, Math.PI - .5 + sweep, Math.PI + .5 + sweep); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#2a1d18'; ctx.beginPath(); ctx.moveTo(x - u * .7, y); ctx.lineTo(x + u * .7, y); ctx.lineTo(x + u * .5, y + u * .28); ctx.lineTo(x - u * .55, y + u * .28); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#c3161f'; ctx.fillRect(x - u * .15, y - u * .35, u * .35, u * .35);
+      ctx.fillStyle = (Math.floor(t0 * 4) % 2) ? '#f2554d' : '#3a0c0e'; ctx.fillRect(x - u * .05, y - u * .5, u * .12, u * .12);
+    } else {
+      const bob = Math.sin(t0 * 4 + o.seed * 9) * u * .06;
+      ctx.fillStyle = '#f2554d'; ctx.fillRect(x - u * .3, y - u * .3 + bob, u * .6, u * .5);
+      ctx.strokeStyle = '#3a0c0e'; ctx.lineWidth = 2; ctx.strokeRect(x - u * .3, y - u * .3 + bob, u * .6, u * .5);
+      ctx.beginPath(); ctx.moveTo(x - u * .3, y - u * .05 + bob); ctx.lineTo(x + u * .3, y - u * .05 + bob); ctx.stroke();
+    }
+  }
+
+  function drawBoat(u) {
+    const { x, y, tilt } = boat;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.max(-.25, Math.min(.25, tilt * .02)));
+    // wake
+    ctx.strokeStyle = 'rgba(244,239,231,.35)'; ctx.lineWidth = 1.5;
+    for (let i = 1; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(-u * .7, u * .22); ctx.quadraticCurveTo(-u * (1 + i * .5), u * (.22 + i * .08), -u * (1.4 + i * .8), u * (.1 + i * .14) + Math.sin(t0 * 8 + i) * 2); ctx.stroke(); }
+    // hull
+    ctx.fillStyle = '#f4efe7'; ctx.beginPath(); ctx.moveTo(-u * .75, -u * .05); ctx.lineTo(u * .85, -u * .05); ctx.lineTo(u * .5, u * .28); ctx.lineTo(-u * .7, u * .28); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#c3161f'; ctx.fillRect(-u * .7, u * .1, u * 1.35, u * .07);
+    // cabin
+    ctx.fillStyle = '#d9d1c4'; ctx.beginPath(); ctx.moveTo(-u * .35, -u * .05); ctx.lineTo(-u * .25, -u * .35); ctx.lineTo(u * .2, -u * .35); ctx.lineTo(u * .35, -u * .05); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#050404'; ctx.fillRect(-u * .18, -u * .29, u * .3, u * .14);
+    ctx.restore();
+  }
+
+  function loop(now) {
+    const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+    if (!paused) { t0 += dt; if (state === 'play') step(dt); draw(dt); }
+    requestAnimationFrame(loop);
+  }
+
+  function start() {
+    reset(); state = 'play'; $('over').hidden = true; screen.focus({ preventScroll: true });
+  }
+  function move(d) { if (state === 'play' && !paused) boat.lane = Math.max(0, Math.min(LANES - 1, boat.lane + d)); }
+
+  addEventListener('keydown', e => {
+    if (['ArrowUp', 'w', 'W'].includes(e.key)) { e.preventDefault(); move(-1); }
+    else if (['ArrowDown', 's', 'S'].includes(e.key)) { e.preventDefault(); move(1); }
+    else if ((e.key === ' ' || e.key === 'Enter') && state !== 'play') { e.preventDefault(); start(); }
+    else if ((e.key === 'p' || e.key === 'P') && state === 'play') { paused = !paused; SP.toast(paused ? 'Paused' : 'Back on the water'); }
+  });
+  screen.addEventListener('pointerdown', e => {
+    if (state !== 'play' || e.target.closest('button')) return;
+    const r = screen.getBoundingClientRect();
+    move(e.clientY - r.top < r.height / 2 ? -1 : 1);
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') paused = true; });
+  $('go').addEventListener('click', start);
+
+  function renderLog() {
+    const log = SP.get('run_log', []);
+    $('best').textContent = SP.get('run_best', 0).toLocaleString();
+    $('log').innerHTML = log.length ? log.map(r => `<li><span>${r.m.toLocaleString()} m</span><span>${r.c} crates, ${new Date(r.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</span></li>`).join('')
+      : '<li class="empty">No runs yet. Your best five show here.</li>';
+  }
+
+  new ResizeObserver(size).observe(screen);
+  size(); reset(); renderLog(); requestAnimationFrame(loop);
+});
+</script>
 </body>
 </html>

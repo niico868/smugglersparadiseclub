@@ -10,116 +10,178 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#050404">
+<link rel="preload" href="/members/fonts/smuggler-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://images.unsplash.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500&family=Pirata+One&display=swap">
 <link rel="stylesheet" href="/members/members.css">
+<script src="/members/members.js" defer></script>
 <style>
-  .hero { display: grid; grid-template-columns: 1fr auto; gap: calc(var(--u) * 3); align-items: end; }
-  /* Member card: looks like a pass you would flash at the door */
-  .card { width: min(100%, 21rem); aspect-ratio: 1.6; border-radius: 10px; padding: 1.1rem 1.2rem; position: relative; overflow: hidden;
-    background: radial-gradient(120% 90% at 85% 0%, #3a0c0e 0%, transparent 55%), linear-gradient(160deg, #1a1210, #0b0807);
-    box-shadow: inset 0 0 0 1px #3a2620, 0 20px 50px -20px rgba(195, 22, 31, .45);
-    display: grid; grid-template-rows: auto 1fr auto; }
-  .card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, rgba(244, 239, 231, .08) 50%, transparent 60%); transform: translateX(-100%); animation: glint 5s 1.2s infinite; }
-  @keyframes glint { 0%, 70% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
-  .card .top { display: flex; justify-content: space-between; align-items: start; }
-  .card .club { font-family: var(--pirate); color: var(--coral); font-size: 1.35rem; line-height: 1; }
-  .card .top img { width: 46px; opacity: .9; }
-  .card dl { margin: 0; display: flex; gap: 1.6rem; align-self: end; }
-  .card dt { font-family: var(--bebas); letter-spacing: .25em; font-size: .7rem; color: var(--dim); }
-  .card dd { margin: 0; font-size: .95rem; color: var(--white); letter-spacing: .08em; }
-  .card .motto { font-family: var(--bebas); letter-spacing: .3em; font-size: .68rem; color: var(--brown); margin-top: .5rem; }
+  /* Hero: the lone boat on a night sea, full bleed. Title and pass sit on the waterline. */
+  .hero { position: relative; min-height: 100vh; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 32px;
+    padding: 0 var(--gutter) clamp(28px, 6vh, 64px); }
+  .hero .duo { position: absolute; inset: 0; z-index: -1; }
+  .hero .duo img { object-position: 50% 62%; transform: scale(1.12); will-change: transform; }
+  .hero .lede { animation: enter 1.2s 1.1s var(--ease) both; }
+  .hero .duo::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(0deg, var(--ink) 2%, transparent 45%), linear-gradient(90deg, rgba(5,4,4,.7), transparent 60%); }
+  .hero h1 { font-size: clamp(4rem, 13vw, 13rem); }
+  .hero .lede { margin-top: 18px; }
 
-  .tiles { margin-top: calc(var(--u) * 4); display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 14px; }
-  .tile { position: relative; display: flex; flex-direction: column; gap: .5rem; min-height: 15rem; padding: 1.3rem; text-decoration: none; border-radius: 6px;
-    background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow .25s, transform .25s, background .25s; overflow: hidden; }
-  .tile:hover { background: var(--panel-hi); box-shadow: inset 0 0 0 1px var(--red); transform: translateY(-2px); }
-  .tile .num { font-family: var(--bebas); color: var(--red); letter-spacing: .2em; font-size: .85rem; }
-  .tile h2 { font-size: 2rem; }
-  .tile p { margin: 0; color: var(--bone); font-size: .88rem; }
-  .tile .go { margin-top: auto; font-family: var(--bebas); letter-spacing: .2em; color: var(--coral); }
-  .tile .tag { position: absolute; top: 1.3rem; right: 1.3rem; }
-  .tile .glyph { position: absolute; right: -10px; bottom: -18px; font-family: var(--pirate); font-size: 8rem; line-height: 1; color: rgba(195, 22, 31, .08); pointer-events: none; }
+  .pass { width: clamp(17rem, 24vw, 22rem); aspect-ratio: 1.58; padding: 18px 20px; display: grid; grid-template-rows: auto 1fr auto; position: relative; overflow: hidden;
+    background: linear-gradient(150deg, rgba(40, 10, 11, .92), rgba(10, 7, 6, .96)); box-shadow: inset 0 0 0 1px #4a2420; }
+  .pass::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 42%, rgba(244, 239, 231, .09) 50%, transparent 58%); transform: translateX(-100%); animation: glint 6s 1.4s infinite; }
+  @keyframes glint { 0%, 72% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+  .pass .top { display: flex; justify-content: space-between; align-items: start; }
+  .pass .club { font-family: var(--display); color: var(--coral); font-size: 1.5rem; line-height: .95; }
+  .pass .glyph { font-family: var(--display); color: var(--red); font-size: 2.2rem; line-height: 1; }
+  .pass dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .pass dt { font-family: var(--bebas); letter-spacing: .14em; font-size: .8rem; color: var(--ash); }
+  .pass dd { margin: 0; color: var(--bone); font-size: .95rem; }
 
-  .ticker { margin-top: calc(var(--u) * 4); border-block: 1px solid var(--line); overflow: hidden; white-space: nowrap; font-family: var(--bebas); letter-spacing: .3em; color: var(--dim); padding: .7rem 0; }
-  .ticker span { display: inline-block; padding-left: 100%; animation: tick 28s linear infinite; }
-  .ticker b { color: var(--coral); font-weight: 400; }
-  @keyframes tick { to { transform: translateX(-100%); } }
-  @media (prefers-reduced-motion: reduce) { .ticker span { animation: none; padding-left: 0; } .card::after { display: none; } }
-  @media (max-width: 720px) { .hero { grid-template-columns: 1fr; } }
+  /* Index of the three rooms: full-width rows, not cards */
+  .rooms { padding: 0 var(--gutter); }
+  .room { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(7rem, 1.4fr) minmax(0, 3fr); gap: clamp(16px, 3vw, 48px); align-items: center;
+    padding: clamp(18px, 3vh, 30px) 0; border-bottom: 1px solid var(--seam); text-decoration: none; position: relative; }
+  .room:first-child { border-top: 1px solid var(--seam); }
+  .room .name { font-family: var(--display); color: var(--bone); font-size: clamp(2.6rem, 6.4vw, 6.4rem); line-height: .9; transition: color .5s var(--ease), transform .7s var(--ease); }
+  .room p { margin: 0; color: var(--sand); max-width: 30rem; }
+  .room .duo { aspect-ratio: 16 / 9; }
+  .room:hover .name { color: var(--red); transform: translateX(10px); }
+  .room:hover .duo img { transform: scale(1.06); filter: url(#tritone) contrast(1.2) brightness(1.15); }
+
+  /* Statement: one sentence, set huge, lit word by word on scroll */
+  .statement { padding: clamp(80px, 18vh, 200px) var(--gutter); }
+  .statement p { margin: 0; max-width: 22ch; font-family: var(--display); font-size: clamp(2.4rem, 6vw, 5.6rem); line-height: 1.02; }
+  .board { margin-bottom: clamp(48px, 10vh, 120px); }
+  .room .duo { aspect-ratio: 3 / 2; }
+
+  /* Live board: real numbers from the other rooms */
+  .board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: clamp(40px, 8vh, 96px) var(--gutter) 0; border: 1px solid var(--seam); }
+  .board a { display: grid; gap: 8px; align-content: start; padding: clamp(20px, 3vw, 36px); text-decoration: none; min-height: 12rem; transition: background .5s; }
+  .board a + a { border-left: 1px solid var(--seam); }
+  .board a:hover { background: var(--hull-hi); }
+  .board .big { font-family: var(--display); color: var(--coral); font-size: clamp(2.2rem, 4vw, 3.6rem); line-height: 1; }
+  .board .sub { color: var(--sand); font-size: .9rem; }
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; align-content: end; padding-top: 90px; }
+    .room { grid-template-columns: 1fr 9rem; grid-template-areas: "name thumb" "text thumb" "tag thumb"; gap: 8px 18px; }
+    .room .name { grid-area: name; } .room p { grid-area: text; } .room .tagcell { grid-area: tag; } .room .duo { grid-area: thumb; aspect-ratio: 3 / 4; }
+    .board { grid-template-columns: 1fr; }
+    .board a + a { border-left: 0; border-top: 1px solid var(--seam); }
+    .board a { min-height: 0; }
+  }
 </style>
 </head>
-<body>
+<body class="has-hero">
+<div class="curtain" id="curtain" aria-hidden="true"><span>&#xE001;</span><i></i></div>
+<script>if (sessionStorage.getItem('sp_curtain') || matchMedia('(prefers-reduced-motion: reduce)').matches) document.getElementById('curtain').remove(); else sessionStorage.setItem('sp_curtain', 1);</script>
 <header class="bar">
   <a class="home" href="/members/" aria-label="Members hub"><img src="/assets/logo-skull.webp" width="900" height="700" alt=""></a>
   <nav aria-label="Members area"><a href="/members/" aria-current="page">Hub</a><a href="/members/run/">Paradise Run</a><a href="/members/arcade/">Arcade</a><a href="/members/vault/">The Vault</a></nav>
   <a class="out" href="/api/leave">Sign out</a>
 </header>
 
-<main class="wrap">
+<main>
   <section class="hero">
-    <div>
-      <p class="kicker rise" style="--i:0">Members only · Est. Trinidad &amp; Tobago</p>
-      <h1 class="rise" style="--i:1">Welcome to Paradise</h1>
-      <p class="lede rise" style="--i:2">You paid the price. Now play. Early drops, games and the Paradise Run all live in here, a layer above the public site.</p>
+    <div class="duo" aria-hidden="true"><img data-parallax="90" src="https://images.unsplash.com/photo-1534447677768-be436bb09401?w=2200&q=72&auto=format" alt=""></div>
+    <div class="hero-copy" data-scrollfade>
+      <h1 class="display" data-split>Welcome to Paradise</h1>
+      <p class="lede">You paid the price. Now play. The Run, the Arcade and the Vault are open to members only.</p>
     </div>
-    <div class="card rise" style="--i:3" aria-label="Your member card">
-      <div class="top">
-        <div class="club">Smuggler's<br>Paradise</div>
-        <img src="/assets/logo-skull.webp" width="900" height="700" alt="">
-      </div>
+    <div class="pass" data-reveal="8" aria-label="Your member pass">
+      <div class="top"><div class="club">Smuggler's<br>Paradise</div><span class="glyph" aria-hidden="true">&#xE001;</span></div>
       <div></div>
-      <div>
-        <dl>
-          <div><dt>Member no.</dt><dd id="memberNo">····</dd></div>
-          <div><dt>Valid until</dt><dd id="until">····</dd></div>
-        </dl>
-        <div class="motto">Faith rewards the brave</div>
-      </div>
+      <dl>
+        <div><dt>Member no.</dt><dd id="memberNo">SP-······</dd></div>
+        <div><dt>Aboard since</dt><dd id="since">—</dd></div>
+      </dl>
     </div>
   </section>
 
-  <section class="tiles" aria-label="Sections">
-    <a class="tile rise" style="--i:4" href="/members/run/">
-      <span class="num">01</span><span class="tag soon">Coming soon</span>
-      <h2>Paradise Run</h2>
-      <p>The members' run. Details drop here first.</p>
-      <span class="go">Enter →</span><span class="glyph" aria-hidden="true">R</span>
-    </a>
-    <a class="tile rise" style="--i:5" href="/members/arcade/">
-      <span class="num">02</span><span class="tag live">Open</span>
-      <h2>The Arcade</h2>
-      <p>Games for members. Crack the Safe is open now. Fewer tries, better score.</p>
-      <span class="go">Play →</span><span class="glyph" aria-hidden="true">A</span>
-    </a>
-    <a class="tile rise" style="--i:6" href="/members/vault/">
-      <span class="num">03</span><span class="tag live">Open</span>
-      <h2>The Vault</h2>
-      <p>Members-only pieces that never hit the public store, plus early access to every drop.</p>
-      <span class="go">Open →</span><span class="glyph" aria-hidden="true">V</span>
-    </a>
+  <section class="statement" aria-label="The club">
+    <p data-words>Members see it first, play it first, and wear what never leaves the Vault. Faith rewards the brave.</p>
   </section>
 
-  <div class="ticker" aria-hidden="true"><span>Pay the price to play in paradise <b>✦</b> Faith rewards the brave <b>✦</b> Members see it first <b>✦</b> Smuggler World <b>✦</b> Pay the price to play in paradise <b>✦</b></span></div>
+  <nav class="rooms" aria-label="Rooms">
+    <a class="room" data-reveal href="/members/run/">
+      <span class="name">Paradise Run</span>
+      <p>Run the boat through the night. Dodge the rocks and the patrol lights, pick up the crates.</p>
+      <span class="tagcell"><span class="tag live">Play now</span></span>
+      <span class="duo" data-reveal="2"><img src="https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=800&q=60&auto=format" alt="" loading="lazy"></span>
+    </a>
+    <a class="room" data-reveal href="/members/arcade/">
+      <span class="name">The Arcade</span>
+      <p>Crack the Safe and Tide Match. Your best scores stay on this device.</p>
+      <span class="tagcell"><span class="tag live">2 games</span></span>
+      <span class="duo" data-reveal="2"><img src="https://images.unsplash.com/photo-1567899378494-47b22a2ae96a?w=800&q=60&auto=format" alt="" loading="lazy"></span>
+    </a>
+    <a class="room" data-reveal href="/members/vault/">
+      <span class="name">The Vault</span>
+      <p>Pieces made only for members. They never show on the public store.</p>
+      <span class="tagcell"><span class="tag live" id="vaultTag">Open</span></span>
+      <span class="duo" data-reveal="2"><img src="https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=800&q=60&auto=format" alt="" loading="lazy"></span>
+    </a>
+  </nav>
+
+  <section class="board" aria-label="Your board" data-reveal>
+    <a href="/members/vault/"><span class="label">Next in the Vault</span><span class="big" id="nextClock">—</span><span class="sub" id="nextName">Checking the manifest</span></a>
+    <a href="/members/run/"><span class="label">Your best run</span><span class="big" id="runBest">—</span><span class="sub" id="runSub">No runs yet. Set the first mark.</span></a>
+    <a href="/members/arcade/"><span class="label">Safes cracked</span><span class="big" id="safeWins">0</span><span class="sub" id="safeSub">Best crack: none yet</span></a>
+  </section>
 </main>
+<div class="signature" aria-hidden="true"><span>Smuggler's Paradise</span></div>
 <footer class="foot">
-  <a href="https://www.smugpara.com" rel="noopener">Smugpara.com</a>
-  <a href="/terms.html">Terms</a>
-  <a href="https://www.instagram.com/smugglerparadise" rel="noopener">Instagram</a>
-  <a href="https://www.tiktok.com/@smugglerparadise" rel="noopener">TikTok</a>
-  <a href="https://www.facebook.com/share/1KfffKuDbd/" rel="noopener">Facebook</a>
+  <span>Smugglers Paradise LLC, Trinidad and Tobago</span>
+  <nav aria-label="Elsewhere">
+    <a href="https://www.smugpara.com" rel="noopener">Smugpara.com</a>
+    <a href="https://www.instagram.com/smugglerparadise" rel="noopener">Instagram</a>
+    <a href="https://www.tiktok.com/@smugglerparadise" rel="noopener">TikTok</a>
+    <a href="https://www.facebook.com/share/1KfffKuDbd/" rel="noopener">Facebook</a>
+    <a href="/terms.html">Terms</a>
+    <a href="/api/leave">Sign out</a>
+  </nav>
 </footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <!-- Brand tritone for every photo: shadows black, mids blood red, highlights bone -->
+  <filter id="tritone" color-interpolation-filters="sRGB">
+    <feColorMatrix type="matrix" values=".3 .59 .11 0 0  .3 .59 .11 0 0  .3 .59 .11 0 0  0 0 0 1 0"/>
+    <feComponentTransfer>
+      <feFuncR type="table" tableValues="0.02 0.15 0.52 0.95"/>
+      <feFuncG type="table" tableValues="0.016 0.03 0.09 0.93"/>
+      <feFuncB type="table" tableValues="0.016 0.035 0.11 0.88"/>
+    </feComponentTransfer>
+  </filter>
+</svg>
 
 <script>
-  // Fill the member card from the sign-in cookie (the Worker reads it; the page never sees the cookie).
-  fetch('/api/me', { credentials: 'same-origin' }).then(r => r.ok ? r.json() : null).then(d => {
-    if (!d || !d.ok) return;
-    document.getElementById('memberNo').textContent = 'SP-' + String(d.member).replace(/-/g, '').slice(0, 6).toUpperCase();
-    document.getElementById('until').textContent = d.until
-      ? new Date(d.until * 1000).toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' })
-      : '—';
-  }).catch(() => {});
+  document.addEventListener('DOMContentLoaded', () => {
+    const $ = id => document.getElementById(id);
+    // Member pass: number from the sign-in cookie (read by the Worker), date from this browser.
+    fetch('/api/me', { credentials: 'same-origin' }).then(r => r.ok ? r.json() : null).then(d => {
+      if (d && d.ok) $('memberNo').textContent = 'SP-' + String(d.member).replace(/-/g, '').slice(0, 6).toUpperCase();
+    }).catch(() => {});
+    $('since').textContent = new Date(SP.get('since', Date.now())).toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' });
+
+    // Board: scores saved by the games on this device.
+    const run = SP.get('run_best', 0);
+    if (run) { $('runBest').textContent = run.toLocaleString() + ' m'; $('runSub').textContent = `${SP.get('run_plays', 0)} runs so far`; }
+    $('safeWins').textContent = SP.get('safe_wins', 0);
+    const sb = SP.get('safe_best', 0); if (sb) $('safeSub').textContent = `Best crack: ${sb} ${sb === 1 ? 'try' : 'tries'}`;
+
+    // Next unlock from the Vault manifest.
+    fetch('/members/drops.json', { cache: 'no-store' }).then(r => r.json()).then(j => {
+      const next = (j.drops || []).filter(d => Date.parse(d.date) > Date.now()).sort((a, b) => Date.parse(a.date) - Date.parse(b.date))[0];
+      const live = (j.drops || []).filter(d => d.status === 'live' || (d.status === 'soon' && Date.parse(d.date) <= Date.now())).length;
+      $('vaultTag').textContent = live ? `${live} live` : 'Open';
+      if (!next) { $('nextName').textContent = 'Nothing scheduled. Check back soon.'; return; }
+      $('nextName').textContent = next.name;
+      const tick = () => { $('nextClock').textContent = SP.left(Date.parse(next.date) - Date.now()).replace(/ \d+s$/, ''); };
+      tick(); setInterval(tick, 30000);
+    }).catch(() => { $('nextName').textContent = 'Manifest unavailable right now.'; });
+  });
 </script>
 </body>
 </html>

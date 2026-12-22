@@ -10,46 +10,61 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#050404">
+<link rel="preload" href="/members/fonts/smuggler-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://images.unsplash.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500&family=Pirata+One&display=swap">
 <link rel="stylesheet" href="/members/members.css">
+<script src="/members/members.js" defer></script>
 <style>
-  .layout { margin-top: calc(var(--u) * 3); display: grid; grid-template-columns: minmax(0, 23rem) 1fr; gap: calc(var(--u) * 3); align-items: start; }
-  .safe { background: radial-gradient(90% 60% at 50% 0%, #22100f, var(--panel)); box-shadow: inset 0 0 0 1px var(--line); border-radius: 10px; padding: 1.2rem; }
-  .safe-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: .8rem; }
-  .safe-head h2 { font-size: 1.7rem; white-space: nowrap; }
-  .safe-head { flex-wrap: wrap; gap: .2rem 1rem; }
-  .stats { white-space: nowrap; font-family: var(--bebas); letter-spacing: .2em; color: var(--dim); font-size: .9rem; }
-  .stats b { color: var(--white); font-weight: 400; }
+  .games { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; margin-top: clamp(24px, 4vh, 48px); border: 1px solid var(--seam); }
+  .game { padding: clamp(20px, 3vw, 40px); display: grid; gap: 18px; align-content: start; }
+  .game + .game { border-left: 1px solid var(--seam); }
+  .game-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .game-head h2 { font-family: var(--display); color: var(--bone); font-size: clamp(2rem, 3.6vw, 3.2rem); line-height: .95; }
+  .stats { font-family: var(--bebas); letter-spacing: .12em; color: var(--ash); font-size: 1rem; display: flex; gap: 18px; }
+  .stats b { color: var(--coral); font-weight: 400; }
+  .how { margin: 0; color: var(--sand); font-size: .92rem; max-width: 34rem; }
+
+  /* Crack the Safe */
+  .safe { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 13rem); gap: 22px; align-items: start; }
   .rows { display: grid; gap: 6px; }
-  .row { display: grid; grid-template-columns: repeat(4, 1fr) 3.2rem; gap: 6px; align-items: center; }
-  .cell { aspect-ratio: 1; display: grid; place-items: center; border-radius: 4px; background: #0a0807; box-shadow: inset 0 0 0 1px var(--line);
-    font-family: var(--bebas); font-size: 1.6rem; color: var(--white); }
+  .row { display: grid; grid-template-columns: repeat(4, 1fr) 2.6rem; gap: 6px; align-items: center; }
+  .cell { aspect-ratio: 1.15; display: grid; place-items: center; background: #0a0807; box-shadow: inset 0 0 0 1px var(--seam); font-family: var(--display); font-size: clamp(1.2rem, 2vw, 1.8rem); color: var(--bone); transition: box-shadow .3s, background .3s; }
   .row.now .cell { box-shadow: inset 0 0 0 1px #5a2a24; }
   .row.now .cell.on { box-shadow: inset 0 0 0 1px var(--coral); }
+  .row.open .cell { background: #2a0a0b; box-shadow: inset 0 0 0 1px var(--red); }
   .pins { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; justify-items: center; }
-  .pin { width: 10px; height: 10px; border-radius: 50%; background: #1d1513; }
+  .pin { width: 9px; height: 9px; border-radius: 50%; background: #1d1513; }
   .pin.hit { background: var(--red); box-shadow: 0 0 8px var(--red); }
   .pin.near { background: var(--bone); }
-  .pad { margin-top: 1rem; display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
-  .pad button { font: inherit; font-family: var(--bebas); font-size: 1.5rem; padding: .35em 0 .2em; border: 0; border-radius: 4px; background: #1a1311; color: var(--white); cursor: pointer; box-shadow: inset 0 0 0 1px var(--line); }
-  .pad button:hover { background: #26191666; box-shadow: inset 0 0 0 1px var(--red); }
-  .pad .wide { grid-column: span 3; font-size: 1.1rem; letter-spacing: .2em; }
-  .pad .go { background: var(--red); }
+  .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .pad button { font-family: var(--display); font-size: 1.6rem; padding: .3em 0 .15em; border: 0; background: #140f0d; box-shadow: inset 0 0 0 1px var(--seam); cursor: pointer; transition: box-shadow .2s, background .2s; }
+  .pad button:hover { box-shadow: inset 0 0 0 1px var(--red); }
+  .pad .wide { grid-column: 1 / -1; font-family: var(--bebas); font-size: 1.1rem; letter-spacing: .14em; padding: .8em 0 .7em; }
+  .pad .go { background: var(--red); box-shadow: none; }
   .pad .go:hover { background: var(--red-hi); }
-  .msg { min-height: 1.6em; margin: .9rem 0 0; font-family: var(--bebas); letter-spacing: .2em; color: var(--coral); text-align: center; font-size: 1.1rem; }
+  .legend { display: grid; gap: 6px; font-size: .82rem; color: var(--ash); }
+  .legend .pin { display: inline-block; margin-right: 8px; vertical-align: middle; }
+  .msg { min-height: 1.5em; margin: 0; font-family: var(--bebas); letter-spacing: .12em; color: var(--coral); font-size: 1.15rem; }
   .shake { animation: shake .35s; }
   @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
-  .open .cell { background: #2a0a0b; box-shadow: inset 0 0 0 1px var(--red); }
-  .rules { display: grid; gap: 1.2rem; }
-  .rules ol { margin: 0; padding-left: 1.2rem; display: grid; gap: .5rem; }
-  .legend { display: flex; gap: 1.4rem; align-items: center; font-size: .85rem; }
-  .legend .pin { display: inline-block; margin-right: .5rem; vertical-align: middle; }
-  .soon { padding: 1rem 1.1rem; border: 1px dashed var(--line); border-radius: 6px; }
-  .soon h2 { font-size: 1.2rem; }
-  .soon p { margin: .3rem 0 0; font-size: .85rem; }
-  @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } }
+
+  /* Tide Match */
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; perspective: 900px; }
+  .tile { aspect-ratio: 1; border: 0; padding: 0; cursor: pointer; background: none; position: relative; transform-style: preserve-3d; transition: transform .6s var(--ease); }
+  .tile.up, .tile.done { transform: rotateY(180deg); }
+  .tile .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: grid; place-items: center; }
+  .tile .back { background: #140f0d; box-shadow: inset 0 0 0 1px var(--seam); font-family: var(--display); color: #3a1513; font-size: clamp(1.6rem, 3vw, 2.6rem); }
+  .tile:hover .back { box-shadow: inset 0 0 0 1px var(--red); color: var(--red); }
+  .tile .front { transform: rotateY(180deg); background: #1a0b0b; box-shadow: inset 0 0 0 1px #4a1c18; padding: 14%; }
+  .tile .front img { width: 100%; height: 100%; object-fit: contain; }
+  .tile.done .front { background: #2a0a0b; box-shadow: inset 0 0 0 1px var(--red); }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+  @media (max-width: 1000px) { .games { grid-template-columns: 1fr; } .game + .game { border-left: 0; border-top: 1px solid var(--seam); } }
+  @media (max-width: 560px) { .safe { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -59,75 +74,94 @@
   <a class="out" href="/api/leave">Sign out</a>
 </header>
 
-<main class="wrap">
-  <p class="kicker rise" style="--i:0">02 · Games</p>
-  <h1 class="rise" style="--i:1">The Arcade</h1>
-  <p class="lede rise" style="--i:2">Members' games. First up: crack the smuggler's safe before the guards come round.</p>
+<main class="frame">
+  <header class="head">
+    <h1 class="display page-title" data-split>The Arcade</h1>
+    <div class="side" data-reveal="6">
+      <p class="lede">Two games for members. Scores save on this device, so the board is yours to beat.</p>
+      <div class="stats">Played <b id="totalPlays">0</b> Won <b id="totalWins">0</b></div>
+    </div>
+  </header>
 
-  <div class="layout">
-    <section class="safe rise" style="--i:3" aria-label="Crack the Safe">
-      <div class="safe-head">
-        <h2>Crack the Safe</h2>
-        <div class="stats">Best <b id="best">—</b> · Cracked <b id="wins">0</b></div>
+  <div class="games" data-reveal="8">
+    <section class="game" aria-labelledby="safeTitle">
+      <div class="game-head">
+        <h2 id="safeTitle">Crack the Safe</h2>
+        <div class="stats">Best <b id="safeBest">—</b> Cracked <b id="safeWins">0</b></div>
       </div>
-      <div class="rows" id="rows"></div>
-      <p class="msg" id="msg" role="status"></p>
-      <div class="pad" id="pad"></div>
+      <p class="how">Find the 4-digit code. Digits run 1 to 6 and can repeat. You get 8 tries. Type with the keyboard or tap the pad.</p>
+      <div class="safe">
+        <div class="rows" id="rows"></div>
+        <div style="display:grid;gap:14px">
+          <div class="pad" id="pad"></div>
+          <p class="msg" id="msg" role="status"></p>
+          <div class="legend"><span><span class="pin hit"></span>Right digit, right spot</span><span><span class="pin near"></span>Right digit, wrong spot</span></div>
+        </div>
+      </div>
     </section>
 
-    <aside class="rules rise" style="--i:4">
-      <div>
-        <h2>How it works</h2>
-        <ol>
-          <li>The safe has a 4-digit code using the digits 1 to 6. Digits can repeat.</li>
-          <li>You get 8 tries. Each try, the lock tells you how close you are.</li>
-          <li>Fewer tries is a better score. Your best is saved on this device.</li>
-        </ol>
+    <section class="game" aria-labelledby="tideTitle">
+      <div class="game-head">
+        <h2 id="tideTitle">Tide Match</h2>
+        <div class="stats">Moves <b id="moves">0</b> Time <b id="time">0:00</b> Best <b id="tideBest">—</b></div>
       </div>
-      <div class="legend">
-        <span><span class="pin hit"></span>Right digit, right spot</span>
-        <span><span class="pin near"></span>Right digit, wrong spot</span>
-      </div>
-      <p class="muted" style="margin:0">Keyboard works too: type 1 to 6, Backspace to fix, Enter to try.</p>
-      <div class="soon">
-        <h2>More games loading</h2>
-        <p>New games land here for members only. Weekly high scores and prizes are on the way.</p>
-      </div>
-    </aside>
+      <p class="how">Flip two tiles at a time and match the six marks of the house. Fewer moves is a better score.</p>
+      <div class="tiles" id="tiles"></div>
+      <div class="actions"><button class="btn line" id="shuffle" type="button">Shuffle and restart</button><span class="msg" id="tideMsg" role="status"></span></div>
+    </section>
   </div>
 </main>
+<div class="signature" aria-hidden="true"><span>Smuggler's Paradise</span></div>
 <footer class="foot">
-  <a href="https://www.smugpara.com" rel="noopener">Smugpara.com</a>
-  <a href="/terms.html">Terms</a>
-  <a href="https://www.instagram.com/smugglerparadise" rel="noopener">Instagram</a>
-  <a href="https://www.tiktok.com/@smugglerparadise" rel="noopener">TikTok</a>
-  <a href="https://www.facebook.com/share/1KfffKuDbd/" rel="noopener">Facebook</a>
+  <span>Smugglers Paradise LLC, Trinidad and Tobago</span>
+  <nav aria-label="Elsewhere">
+    <a href="https://www.smugpara.com" rel="noopener">Smugpara.com</a>
+    <a href="https://www.instagram.com/smugglerparadise" rel="noopener">Instagram</a>
+    <a href="https://www.tiktok.com/@smugglerparadise" rel="noopener">TikTok</a>
+    <a href="https://www.facebook.com/share/1KfffKuDbd/" rel="noopener">Facebook</a>
+    <a href="/terms.html">Terms</a>
+    <a href="/api/leave">Sign out</a>
+  </nav>
 </footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <!-- Brand tritone for every photo: shadows black, mids blood red, highlights bone -->
+  <filter id="tritone" color-interpolation-filters="sRGB">
+    <feColorMatrix type="matrix" values=".3 .59 .11 0 0  .3 .59 .11 0 0  .3 .59 .11 0 0  0 0 0 1 0"/>
+    <feComponentTransfer>
+      <feFuncR type="table" tableValues="0.02 0.15 0.52 0.95"/>
+      <feFuncG type="table" tableValues="0.016 0.03 0.09 0.93"/>
+      <feFuncB type="table" tableValues="0.016 0.035 0.11 0.88"/>
+    </feComponentTransfer>
+  </filter>
+</svg>
 
 <script>
+document.addEventListener('DOMContentLoaded', () => {
+  const $ = id => document.getElementById(id);
+  const totals = () => { $('totalPlays').textContent = SP.get('arcade_plays', 0); $('totalWins').textContent = SP.get('safe_wins', 0) + SP.get('tide_wins', 0); };
+  const played = () => { SP.set('arcade_plays', SP.get('arcade_plays', 0) + 1); totals(); };
+
+  // ---------------- Crack the Safe ----------------
   const TRIES = 8, LEN = 4, DIGITS = 6;
-  const rowsEl = document.getElementById('rows'), msg = document.getElementById('msg'), pad = document.getElementById('pad');
-  const store = { get best() { return +localStorage.getItem('sp_safe_best') || 0; }, set best(v) { localStorage.setItem('sp_safe_best', v); },
-                  get wins() { return +localStorage.getItem('sp_safe_wins') || 0; }, set wins(v) { localStorage.setItem('sp_safe_wins', v); } };
+  const rowsEl = $('rows'), msg = $('msg'), pad = $('pad');
   let secret, guesses, current, over;
 
-  function newGame() {
+  function newSafe() {
     secret = Array.from({ length: LEN }, () => 1 + Math.floor(Math.random() * DIGITS));
     guesses = []; current = []; over = false; msg.textContent = '';
-    draw();
+    drawSafe(); buildPad();
   }
-
-  // Score a guess: hits = right digit in the right place, near = right digit somewhere else.
   function score(g) {
     let hit = 0; const s = [], q = [];
     g.forEach((d, i) => d === secret[i] ? hit++ : (s.push(secret[i]), q.push(d)));
     let near = 0; q.forEach(d => { const k = s.indexOf(d); if (k > -1) { near++; s.splice(k, 1); } });
     return { hit, near };
   }
-
-  function draw() {
-    document.getElementById('best').textContent = store.best ? store.best + (store.best === 1 ? ' try' : ' tries') : '—';
-    document.getElementById('wins').textContent = store.wins;
+  function drawSafe() {
+    const best = SP.get('safe_best', 0);
+    $('safeBest').textContent = best ? `${best} ${best === 1 ? 'try' : 'tries'}` : '—';
+    $('safeWins').textContent = SP.get('safe_wins', 0);
     rowsEl.innerHTML = '';
     for (let r = 0; r < TRIES; r++) {
       const g = guesses[r], isNow = !over && r === guesses.length;
@@ -139,40 +173,70 @@
       rowsEl.appendChild(row);
     }
   }
-
   function press(k) {
-    if (over) { if (k === 'go') newGame(); return; }
+    if (over) { if (k === 'go') newSafe(); return; }
     if (k === 'back') current.pop();
     else if (k === 'go') {
-      if (current.length < LEN) { rowsEl.children[guesses.length].classList.add('shake'); msg.textContent = 'Four digits'; setTimeout(() => draw(), 350); return; }
+      if (current.length < LEN) { const r = rowsEl.children[guesses.length]; r.classList.add('shake'); msg.textContent = 'Enter all four digits'; setTimeout(drawSafe, 350); return; }
       const res = score(current); guesses.push({ d: current, ...res }); current = [];
+      if (guesses.length === 1) played();
       if (res.hit === LEN) {
-        over = true; store.wins = store.wins + 1;
-        if (!store.best || guesses.length < store.best) store.best = guesses.length;
-        msg.textContent = `Cracked in ${guesses.length}. Faith rewards the brave.`;
-      } else if (guesses.length === TRIES) {
-        over = true; msg.textContent = `Guards are here. Code was ${secret.join('')}.`;
-      } else msg.textContent = '';
+        over = true; SP.set('safe_wins', SP.get('safe_wins', 0) + 1);
+        const best = SP.get('safe_best', 0); if (!best || guesses.length < best) SP.set('safe_best', guesses.length);
+        msg.textContent = `Cracked in ${guesses.length}. Faith rewards the brave.`; totals();
+      } else if (guesses.length === TRIES) { over = true; msg.textContent = `The guards are here. The code was ${secret.join('')}.`; }
+      else msg.textContent = '';
       buildPad();
     } else if (current.length < LEN) current.push(+k);
-    draw();
+    drawSafe();
   }
-
   function buildPad() {
     pad.innerHTML = '';
     const keys = over ? [['go', 'Play again', 'wide go']] :
-      [...Array.from({ length: DIGITS }, (_, i) => [String(i + 1), String(i + 1), '']), ['back', 'Fix', 'wide'], ['go', 'Try it', 'wide go']];
-    if (over) pad.innerHTML = '<span class="wide"></span>';
+      [...Array.from({ length: DIGITS }, (_, i) => [String(i + 1), String(i + 1), '']), ['back', 'Delete', 'wide'], ['go', 'Try this code', 'wide go']];
     keys.forEach(([k, t, c]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.className = c; b.onclick = () => press(k); pad.appendChild(b); });
   }
-
   addEventListener('keydown', e => {
+    if (e.target.closest('.tiles')) return;
     if (e.key >= '1' && e.key <= String(DIGITS)) press(e.key);
     else if (e.key === 'Backspace') press('back');
-    else if (e.key === 'Enter') { e.preventDefault(); press('go'); }
+    else if (e.key === 'Enter' && !e.target.closest('button')) { e.preventDefault(); press('go'); }
   });
 
-  newGame(); buildPad();
+  // ---------------- Tide Match ----------------
+  const MARKS = ['/assets/logo-skull.webp', '/assets/logo-eagle.webp', '/assets/logo-sp.webp', '/assets/logo-script.webp', '/assets/logo-world.webp', '/icon-512.png'];
+  const tilesEl = $('tiles');
+  let deck, open, moves, matched, startAt, timer, lock;
+  function newTide() {
+    deck = [...MARKS, ...MARKS].map(src => ({ src })).sort(() => Math.random() - .5);
+    open = []; moves = 0; matched = 0; startAt = 0; lock = false; clearInterval(timer);
+    $('moves').textContent = 0; $('time').textContent = '0:00'; $('tideMsg').textContent = '';
+    const best = SP.get('tide_best', 0); $('tideBest').textContent = best ? `${best} moves` : '—';
+    tilesEl.innerHTML = deck.map((c, i) => `<button class="tile" type="button" data-i="${i}" aria-label="Hidden tile"><span class="face back" aria-hidden="true">&#xE000;</span><span class="face front"><img src="${c.src}" alt=""></span></button>`).join('');
+  }
+  const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  tilesEl.addEventListener('click', e => {
+    const t = e.target.closest('.tile'); if (!t || lock || t.classList.contains('up') || t.classList.contains('done')) return;
+    if (!startAt) { startAt = Date.now(); played(); timer = setInterval(() => $('time').textContent = fmt(Math.floor((Date.now() - startAt) / 1000)), 500); }
+    t.classList.add('up'); t.setAttribute('aria-label', 'Revealed tile'); open.push(t);
+    if (open.length < 2) return;
+    moves++; $('moves').textContent = moves;
+    const [a, b] = open; open = [];
+    if (deck[a.dataset.i].src === deck[b.dataset.i].src) {
+      a.classList.add('done'); b.classList.add('done'); matched++;
+      if (matched === MARKS.length) {
+        clearInterval(timer); SP.set('tide_wins', SP.get('tide_wins', 0) + 1);
+        const best = SP.get('tide_best', 0), isBest = !best || moves < best;
+        if (isBest) SP.set('tide_best', moves);
+        $('tideBest').textContent = `${Math.min(moves, best || moves)} moves`;
+        $('tideMsg').textContent = isBest ? `New best: ${moves} moves` : `Cleared in ${moves} moves`; totals();
+      }
+    } else { lock = true; setTimeout(() => { a.classList.remove('up'); b.classList.remove('up'); lock = false; }, 800); }
+  });
+  $('shuffle').addEventListener('click', newTide);
+
+  newSafe(); newTide(); totals();
+});
 </script>
 </body>
 </html>
