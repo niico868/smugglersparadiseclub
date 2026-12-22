@@ -15,6 +15,13 @@
     "SUPABASE_URL": "https://lagtnvbimfbllcivwyxy.supabase.co",
     "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_p0OGdSfv7bLtUrCblLcPbQ_Iim8i9jn"
   },
+  // Branch builds run `wrangler preview`, which needs its own copy of the public settings.
+  "previews": {
+    "vars": {
+      "SUPABASE_URL": "https://lagtnvbimfbllcivwyxy.supabase.co",
+      "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_p0OGdSfv7bLtUrCblLcPbQ_Iim8i9jn"
+    }
+  },
   "keep_vars": true,
   "observability": { "enabled": true }
 }
