@@ -1,6 +1,6 @@
 # Smuggler's Paradise Club
 
-Members-only site. Visitors enter their personal code on the password page; a good code signs them in and opens `/members/`.
+Members-only site. Visitors enter the shared site passcode on the password page; the right passcode signs them in and opens `/members/`.
 
 ## How it fits together
 
@@ -8,24 +8,27 @@ Members-only site. Visitors enter their personal code on the password page; a go
 | --- | --- | --- |
 | Pages | `public/` | Password page, terms, members area and brand assets, served as static files |
 | Worker | `src/worker.js` | Runs first for `/api/*` and `/members/*` (see `wrangler.jsonc`) |
-| Code check | `POST /api/enter` | Sends the code to Supabase, sets a signed sign-in cookie |
+| Passcode check | `POST /api/enter` | Sends the passcode to Supabase, sets a signed sign-in cookie (30 days) |
 | Members guard | `/members/*` | Sends anyone without a valid cookie back to `/` |
 | Sign out | `/api/leave` | Clears the cookie |
-| Member card | `GET /api/me` | Returns the signed-in member's id and membership end date for the hub card |
-| Codes | `supabase/migrations/001_member_codes.sql` | `member_codes` table, locked; checked only through `redeem_member_code()` |
+| Member card | `GET /api/me` | Returns the sign-in's random member number for the hub card |
+| Passcode | `supabase/migrations/002_shared_passcode.sql` | `site_passcode` table (one row, bcrypt hash only), locked; checked only through `check_site_passcode()` |
+| Old codes | `supabase/migrations/001_member_codes.sql` | Per-customer `member_codes` table. Kept with its data, but the site no longer checks it |
 
-Code rules: each customer gets one unique code. The first use starts a 12-month membership; the same code signs them back in until it expires or is revoked.
+Passcode rules: one passcode for everyone. Capital letters and spaces at the ends don't matter. Change it any time in the Supabase SQL editor; people already signed in stay signed in until their 30-day cookie runs out.
 
 ## One-time setup
 
 ### 1. Supabase
-1. Open your project's **SQL Editor**, paste the contents of `supabase/migrations/001_member_codes.sql`, and run it.
-2. Make codes when products sell:
+1. Open your project's **SQL Editor**, paste the contents of `supabase/migrations/002_shared_passcode.sql`, and run it.
+2. Set (or later change) the passcode:
    ```sql
-   select code from public.generate_member_codes(50, 'Drop 001');
+   select public.set_site_passcode('smugpara');
    ```
-   Or add a specific one: `insert into public.member_codes (code, customer_email) values ('SP-ABCD-2345', 'buyer@example.com');`
-3. Revoke a code: `update public.member_codes set revoked = true where code = 'SP-ABCD-2345';`
+3. See how many times people have signed in:
+   ```sql
+   select sign_in_count, last_sign_in_at, updated_at from public.site_passcode;
+   ```
 
 ### 2. Cloudflare Worker
 The Worker `smugglersparadiseclub` deploys from this repo on every push to `main` (`npx wrangler deploy`).

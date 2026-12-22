@@ -1,7 +1,7 @@
 // Cloudflare Worker for the Smuggler's Paradise members site.
 // Static pages live in /public and are served by the ASSETS binding.
 // The Worker only runs first for /api/* and /members/* (see wrangler.jsonc):
-//   POST /api/enter  { code }  -> checks the code with Supabase, sets a signed sign-in cookie
+//   POST /api/enter  { code }  -> checks the shared site passcode with Supabase, sets a signed sign-in cookie
 //   GET  /api/leave            -> signs out
 //   GET  /api/me               -> the signed-in member's number and membership end date
 //   /members/*                 -> only for signed-in members, everyone else goes back to /
@@ -33,7 +33,7 @@ async function enter(request, env) {
   } catch {
     return wrong();
   }
-  if (code.length < 6 || code.length > 64) return wrong();
+  if (code.length < 1 || code.length > 64) return wrong();
   if (!env.SUPABASE_URL || !env.SUPABASE_PUBLISHABLE_KEY) {
     console.error('SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY is missing');
     return json({ ok: false, error: 'not_configured' }, 500);
@@ -41,7 +41,9 @@ async function enter(request, env) {
 
   let result;
   try {
-    const res = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/redeem_member_code`, {
+    // One passcode for everyone (supabase/migrations/002_shared_passcode.sql).
+    // The old per-customer codes (redeem_member_code) are no longer checked.
+    const res = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/check_site_passcode`, {
       method: 'POST',
       headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
       body: JSON.stringify({ p_code: code }),
@@ -58,18 +60,19 @@ async function enter(request, env) {
 
   if (!result || !result.ok) return wrong();
 
+  // Everyone shares one passcode, so each sign-in gets its own random number for the member card.
+  // There is no membership end date any more: the card shows a dash for "valid until".
   const now = Math.floor(Date.now() / 1000);
-  const membershipEnd = result.expires_at ? Math.floor(new Date(result.expires_at).getTime() / 1000) : now + MAX_SESSION;
-  const exp = Math.min(membershipEnd, now + MAX_SESSION);
+  const exp = now + MAX_SESSION;
   let token;
   try {
-    token = await createToken({ m: result.member, until: membershipEnd, exp }, env.SESSION_SECRET);
+    token = await createToken({ m: crypto.randomUUID(), exp }, env.SESSION_SECRET);
   } catch (e) {
     console.error('Sign-in cookie failed: is SESSION_SECRET set?', e);
     return json({ ok: false, error: 'not_configured' }, 500);
   }
 
-  return json({ ok: true, redirect: '/members/' }, 200, { 'Set-Cookie': sessionCookie(token, exp - now) });
+  return json({ ok: true, redirect: '/members/' }, 200, { 'Set-Cookie': sessionCookie(token, MAX_SESSION) });
 }
 
 function leave() {
@@ -85,7 +88,7 @@ function leave() {
 
 const readSession = (request, env) => readToken(getCookie(request, COOKIE), env.SESSION_SECRET).catch(() => null);
 
-// Used by the members hub to show the member card. Older sign-ins have no `until`, so the page shows a dash.
+// Used by the members hub to show the member card. Passcode sign-ins have no `until`, so the page shows a dash.
 async function me(request, env) {
   const session = await readSession(request, env);
   if (!session) return json({ ok: false }, 401);
