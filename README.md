@@ -51,12 +51,16 @@ Everything under `public/members/` is only served to signed-in members (the Work
 
 | Page | Path | What's there |
 | --- | --- | --- |
-| Hub | `/members/` | Full-screen welcome, member pass, links to each room, live board (next Vault unlock, your best run, safes cracked) |
-| Paradise Run | `/members/run/` | Endless runner: steer the boat between 3 lanes, dodge rocks and patrol lights, collect crates. Top 5 runs saved in the browser |
+| Hub | `/members/` | Paradise Run launcher (a loop of play and the title banner take turns), member pass, links to each room, live board (next Vault unlock, your best run, safes cracked) |
+| Paradise Run | `/members/run/` | The full game. Play opens it in a box that fills the screen |
 | The Arcade | `/members/arcade/` | Crack the Safe (code breaker) and Tide Match (memory game with the house logos). Scores saved in the browser |
+| Night Run | `/members/arcade/night-run/` | Endless runner (this was called Paradise Run before): 3 lanes, dodge rocks and patrol lights, collect crates. Top 5 runs saved in the browser |
 | The Vault | `/members/vault/` | Members-only pieces first, then early-access drops. Detail panel with sizes, save for later, calendar reminder (.ics), copy link |
 
 Shared files: `members.css` (look and motion), `members.js` (storage, reveals, parallax), `fonts/smuggler-serif.woff2`.
+
+### Paradise Run
+The game is **not** in this repo. `play.js` loads it from its own address (the `GAME` line at the top), so game updates show up here without a deploy. To launch it from any members page, load `play.js` and add `data-play` to a link. The box is what goes full screen, so the leave button always shows; on an upright phone the box turns sideways. The hero's pictures and clips are in `public/assets/game/`.
 
 ### Display font
 The display face is **Smuggler Serif**, a modified Jack Pirate by Mans Greback. Its own font info says a valid Jack Pirate licence from mansgreback.com is required for use. To swap fonts, change `--display` at the top of `members.css`; Pirata One is already the fallback.
